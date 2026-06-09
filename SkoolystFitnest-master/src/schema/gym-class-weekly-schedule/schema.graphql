@@ -1,0 +1,25 @@
+######################################################################################################
+## Queries
+######################################################################################################
+
+extend type Query {
+  gymClassSchedule(scheduleGroupId: ID!): [GymClassWeeklySchedule!]
+}
+
+type GymClassWeeklySchedule {
+  id: ID!
+  day: Int!
+  openTime: String
+  closeTime: String
+  duration: Float!
+  closeAllDay: Boolean
+  instructors: [Instructor]
+  instructorIds: [ID!]
+  difficultyLevel: DifficultyLevel!
+  gender: GlobalGenderType!
+  age: Age
+  spots: Int!
+  isPrivate: Boolean
+  createdAt: Datetime!
+  updatedAt: Datetime!
+}

@@ -1,0 +1,151 @@
+"""
+Pos orders
+"""
+type PosOrder {
+    id: ID!
+    shortCode: String!
+    customerId: ID!
+    countryId: ID!
+    discountedPrice: CurrencyValue
+    total: CurrencyValue!
+    subtotal: CurrencyValue!
+    amountDue: CurrencyValue
+    totalTax: CurrencyValue
+    vatPercentage: Float
+    paymentStatus: PaymentStatus!
+    paymentMethod: String
+    status: String!
+    gymId: ID
+    gym: Gym
+    createdBy: Admin
+    customer: Customer
+    walkinCustomer: Boolean!
+    message: String
+    createdById: ID
+    createdAt: Datetime!
+    updatedAt: Datetime!
+
+    items: [PosOrderItem!]
+}
+
+extend type Query {
+    posOrderListFromAdmin(paging: PaginatorInput!, params: PosOrderListFromAdminParams): PosOrderListFromAdminPayload!
+    @requireAuth
+    @requirePermissions(permissions: ["pos_order:view"])
+
+    posOrderDetailFromAdmin(id: ID!): PosOrder @requireAuth @requirePermissions(permissions: ["pos_order:view"])
+    posOrderInvoice(input: PosOrderInvoiceInput!): PosOrderInvoicePayload!
+    @requireAuth
+    @requirePermissions(permissions: ["pos:purchase"])
+}
+
+extend type Mutation {
+    updateAPosStoreOrderFromAdminPlatform(input: UpdateAPosStoreOrderFromAdminPlatformInput!): UpdateAPosStoreOrderFromAdminPlatformPayload
+    @requireAuth
+    @requirePermissions(permissions: ["pos:purchase"])
+}
+
+input UpdateAPosStoreOrderFromAdminPlatformInput {
+    orderId: ID!
+    salesById: ID!
+}
+
+type UpdateAPosStoreOrderFromAdminPlatformPayload {
+    success: Boolean
+    errors: [PosOrderError!]
+    errorMessage: String
+}
+
+extend type Mutation {
+    buyAPosStoreFromAdminPlatform(input: BuyAPosStoreFromAdminPlatformInput!): BuyAPosStoreFromAdminPlatformPayload
+    @requireAuth
+    @requirePermissions(permissions: ["pos:purchase"])
+}
+input PosOrderListFromAdminParams {
+    customerId: ID
+    gymId: ID
+    paymentStatus: PaymentStatus
+    createdById: ID
+    walkingCustomer: Boolean
+    dateRange: DateRange
+}
+
+input BuyAPosStoreFromAdminPlatformInput {
+    products: [PosOrderProductItemInput!]!
+    gymId: ID!
+    customerId: ID!
+    message: String
+    cocCardId: ID
+    paymentMethod: PosOrderPaymentMethodInput!
+    walkinCustomer: Boolean!
+    salesById: ID
+    discountId: String
+}
+
+input PosOrderInvoiceInput {
+    products: [PosOrderProductItemInput!]!
+    gymId: ID!
+    customerId: ID!
+    walkinCustomer: Boolean!
+}
+
+input PosOrderProductItemInput {
+    posProductId: ID!
+    quantity: Int!
+}
+
+input PosOrderPaymentMethodInput {
+    paymentScheme: PaymentScheme!
+    name: String!
+    imageUrl: String
+    subText: String
+    sourceId: String
+}
+
+type PosOrderListFromAdminPayload {
+    list: [PosOrder!]
+    paging: PaginatorOutputUpdated!
+}
+
+type BuyAPosStoreFromAdminPlatformPayload {
+    posOrder: PosOrder
+    paymentUrl: String
+    error: PosOrderError
+    errors: [PosOrderError!]
+    errorMessage: String
+}
+
+type PosOrderInvoicePayload {
+    products: [PosProduct!]
+    totals: [PosTotals!]
+    error: PosOrderError
+    errors: [PosOrderError!]
+    errorMessage: String
+}
+
+type PosTotals {
+    type: PosTotalType!
+    price: CurrencyValue!
+}
+
+enum PosTotalType {
+    SUBTOTAL
+    TOTAL
+    AMOUNT_DUE
+    VAT
+    TAX_RATE
+}
+
+enum PosOrderError {
+    INVALID_FIELD_DATA
+    EXCEPTION
+    NOT_AUTHORIZED
+    PAYMENT_EXCEPTION
+    NOT_ALLOWED
+    PRODUCT_REQUIRED
+    PRODUCT_INACTIVE
+    PRODUCT_CART_NOT_UNIQUE
+    PRODUCT_NOT_FOUND
+    NOT_IN_STOCK
+    NOT_IN_INVENTORY
+}

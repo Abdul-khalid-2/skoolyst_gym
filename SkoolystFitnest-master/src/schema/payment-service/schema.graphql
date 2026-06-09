@@ -1,0 +1,12 @@
+extend type Query {
+    getCheckoutComConfig: CheckoutComConfig!
+}
+
+type CheckoutComConfig {
+    publicKey: String!
+}
+
+enum PaymentProvider {
+    TAP
+    CHECKOUT
+}

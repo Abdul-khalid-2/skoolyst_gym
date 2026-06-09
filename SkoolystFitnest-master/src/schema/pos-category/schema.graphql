@@ -1,0 +1,82 @@
+######################################################################################################
+## Queries
+######################################################################################################
+
+extend type Query {
+    posCategory(id: ID!): PosCategory! @requireAuth @requirePermissions(permissions: ["pos_category:view"])
+    posCategories(paging: PaginatorInput!, params: PosCategoryFilter): PosCategoryPayload! @requireAuth @requirePermissions(permissions: ["pos_category:view"])
+}
+
+type PosCategory {
+    id: ID!
+    name: String!
+    description: String
+    image: String
+    status: PosStatus!
+    brandId: ID!
+    createdAt: Datetime!
+    updatedAt: Datetime!
+}
+
+type PosCategoryPayload {
+    list: [PosCategory!]
+    paging: PaginatorOutputUpdated
+}
+
+input PosCategoryFilter {
+    searchText: String
+    status: PosStatus
+    brandId: ID
+}
+
+######################################################################################################
+## Mutations
+######################################################################################################
+
+extend type Mutation {
+    savePosCategory(input: SavePosCategoryInput!): SavePosCategoryPayload
+    @requireAuth
+    @requirePermissions(permissions: ["pos_category:upsert"])
+    deletePosCategory(id: ID!): SavePosCategoryPayload
+    @requireAuth
+    @requirePermissions(permissions: ["pos_category:delete"])
+}
+
+input SavePosCategoryInput {
+    id: ID
+    name: String!
+    description: String
+    image: String
+    brandId: ID!
+    status: PosStatusInput!
+}
+
+type SavePosCategoryPayload {
+    posCategory: PosCategory
+    errorMessage: String
+    error: PosCategoryError
+    errors: [PosCategoryError!]
+}
+
+######################################################################################################
+## Enums
+###################
+
+enum PosCategoryError {
+    DUPLICATE_NAME
+    INVALID_ID
+    INVALID_BRAND_ID
+    NOT_ALLOWED
+    ALREADY_DELETED
+}
+
+enum PosStatus {
+    ACTIVE
+    INACTIVE
+    DELETED
+}
+
+enum PosStatusInput {
+    ACTIVE
+    INACTIVE
+}

@@ -1,0 +1,85 @@
+"""
+Lead Timeline
+"""
+type LeadTimeline {
+    id: ID!
+    leadId: ID!
+    lead: Lead
+    type: LeadTimelineType
+    gymId: ID!
+    callDetails: String
+    taskDetails: String
+    appointmentDetails: String
+    noteDetails: String
+    emailDetails: String
+    notificationDetails: String
+    leadDetails: String
+    membershipDetails: String
+    classBookingDetails: String
+    serviceContractDetails: String
+    posPurchaseDetails: String
+    trialDetails: String
+    createdBy:ID
+    createdByName:String
+    createdAt:Date
+}
+
+extend type Query {
+    leadTimelines(paging: PaginatorInput!, params: LeadTimelinesFilter): LeadTimelinesPayload!
+    @requireAuth
+    @requirePermissions(permissions: ["leadtimeline:view"])
+}
+
+input LeadTimelinesFilter {
+    gymId: String
+    leadId: String
+}
+
+type LeadTimelinesPayload {
+    list: [LeadTimeline]
+    paging: PaginatorOutputUpdated
+}
+
+enum LeadTimelineType {
+    CALL
+    CALL_MODIFICATION
+    TASK
+    TASK_MODIFICATION
+    APPOINTMENT
+    APPOINTMENT_MODIFICATION
+    NOTE
+    NOTE_MODIFICATION
+    EMAIL
+    EMAIL_MODIFICATION
+    NOTIFICATION
+    NOTIFICATION_MODIFICATION
+    LEAD_CREATION
+    LEAD_MODIFICATION
+    LEAD_CONVERT_TO_PARENT
+    LEAD_CONVERT_TO_CHILD
+    MEMBERSHIP_PURCHASE
+    MEMBERSHIP_PURCHASE_SPLIT_PAYMENT
+    TRIAL_PURCHASE
+    SERVICE_CONTRACT_BOOKING
+    ADD_SESSION_CONTRACT
+    PT_CONTRACT_PURCHASE
+    PT_CONTRACT_PURCHASE_SPLIT_PAYMENT
+    PT_CONTRACT_CANCELLATION
+    PT_CONTRACT_EDIT
+    CLASS_BOOKING
+    CLASS_CANCELLATION
+    CLASS_ATTENDANCE
+    MEMBERSHIP_TERMINATED
+    MEMBERSHIP_CANCELLED
+    MEMBERSHIP_TRANSFERRED
+    MEMBERSHIP_EXTENDED
+    MEMBERSHIP_CHANGED
+    MEMBERSHIP_FREEZE
+    MEMBERSHIP_UNFREEZE
+    ORDER_TRIAL_CANCELLED
+    FREE_TRIAL_EXPIRED
+    POS_PURCHASE
+    SELLER_DETAILS_UPDATED
+    MEMBERSHIP_UPDATED
+    PHONE_NUMBER_UPDATED
+}

@@ -1,0 +1,6 @@
+export const ServiceCategoryError = {
+    DUPLICATE_NAME: 'DUPLICATE_NAME',
+    INVALID_ID: 'INVALID_ID',
+    INVALID_BRAND_ID: 'INVALID_BRAND_ID',
+    INVALID_GYM_ID: 'INVALID_GYM_ID',
+};

@@ -1,0 +1,153 @@
+######################################################################################################
+## Queries
+######################################################################################################
+
+extend type Query {
+    sessionContract(id: ID!): SessionContractPayload! @requireAuth @requirePermissions(permissions: ["session_contract:view"])
+    sessionContractCapacityStatus(id: ID!): SessionContractCapacityStatusPayload! @requireAuth @requirePermissions(permissions: ["session_contract:view"])
+    sessionContracts(paging: PaginatorInput, params: SessionContractFilter): SessionContractsPayload! @requireAuth @requirePermissions(permissions: ["session_contract:view"])
+    sessionContractByAuth(paging: PaginatorInput, params: SessionContractFilter): SessionContractsPayload! @requireAuth
+    sessionContractCount(type: CountType!): SessionContractsCountsPayload! @requireAuth @requirePermissions(permissions: ["session_contract:view"])
+    allSessionContracts(params:AllSessionContractFilter):AllSessionContractPayload @requireAuth @requirePermissions(permissions: ["session_contract:view"])
+}
+
+type SessionContract {
+    id: ID!
+    customerId: ID!
+    instructorId: ID
+    startDate: Datetime!
+    endDate: Datetime!
+    serviceId: ID!
+    status: SessionContractStatus!
+    isPaid: Boolean!
+    pendingAmount: CurrencyValue
+    sessionDuration: Int!
+    totalSessions: Int!
+    totalCost: CurrencyValue!
+    groupNumber: Int
+    note: String
+    isExpired: Boolean
+    createdById: ID
+    lastEditedById: ID
+		createdBy: Admin!
+		lastUpdatedBy: Admin
+    createdAt: Datetime!
+    updatedAt: Datetime!
+    service: Service!
+    instructor: Instructor
+    customer:Customer
+		isServicePack: Boolean
+    userServicePack: String
+    bookedSessions:Int
+    remainingSessions:Int
+    memberIds: [String]
+    members: [Customer]
+    discountedAmount: Float
+    isPurchased: Boolean!
+}
+
+type SessionContractCapacityStatusPayload {
+    total: Int!
+    used: Int!
+    remaining: Int!
+    firstBookingDate: Date
+}
+
+type SessionContractsPayload {
+    list: [SessionContract]
+    paging: PaginatorOutputUpdated
+}
+
+type SessionContractPayload {
+	data: SessionContract
+	errors: [SessionContractError]
+	status: Boolean
+	errorMessage: String
+}
+
+
+type AllSessionContractPayload {
+    sessionContracts: [SessionContract]
+}
+
+input SessionContractFilter {
+    status: SessionContractStatus
+    brandId: ID
+    customerId: ID
+    instructorId: ID
+    instructorIds: [ID]
+    isPaid: Boolean
+    type:CountType
+    buyerOnly: Boolean
+    hideSessionPacks: Boolean
+}
+
+input AllSessionContractFilter {
+    brandId: ID!
+    customerId: String
+}
+
+type SessionContractsCountsPayload {
+    count: Int!
+}
+
+
+######################################################################################################
+## Mutations
+######################################################################################################
+
+extend type Mutation {
+    saveSessionContract(input: SaveSessionContractInput!): SessionContractPayload @requireAuth @requirePermissions(permissions: ["session_contract:upsert"])
+    cancelSessionContract(id: ID!, input: CancelSessionContractInput): SessionContractPayload @requireAuth @requirePermissions(permissions: ["session_contract:upsert"])
+}
+
+input SaveSessionContractInput {
+    id: ID
+    serviceId: ID!
+    startDate: Datetime!
+    customerId: ID!
+    instructorId: ID!
+    note: String
+    memberIds: [String!]
+}
+
+input CancelSessionContractInput {
+    refundAmount: Float
+    note: String
+}
+
+######################################################################################################
+## Enums
+###################
+
+enum SessionContractError {
+    DUPLICATE_NAME
+    INVALID_ID
+    INVALID_GROUP_NUMBER
+    INVALID_SERVICE_ID
+    INVALID_MEMBER_CODES
+    TRANSACTION_EXCEPTION
+    EXCEPTION
+    CUSTOMER_NOT_FOUND
+		INSTRUCTOR_NOT_FOUND
+    GROUP_MEMBERS_LIMIT_EXCEEDED
+    NOT_ALLOWED
+    DELETE_SESSIONS
+    INTERNAL_SERVER_ERROR
+}
+
+enum CountType {
+    TODAY
+    MONTH
+}
+
+enum SessionContractStatus {
+    ACTIVE
+    INACTIVE
+    CANCELED
+    STARTED
+    NOT_STARTED
+    ENDED
+    EXPIRED
+    TERMINATED
+}

@@ -1,0 +1,205 @@
+"""
+Payments bought by customers
+"""
+type Payment {
+    id: String!
+    orderType: OrderType!
+    orderId: ID!
+    customerId: ID
+    subtotal: Float
+    amount: Float!
+    paymentStatus: PaymentStatus!
+    invoiceNo: String
+    discountedAmount: Float
+    taxRate: Float
+    totalTax: Float
+    currencyCode: String!
+    currencySymbol: String!
+    isRecurring: Boolean!
+    discountDetails: DiscountDetails
+    gymId: ID
+    isSplitPayment: Boolean
+    isInstallmentPayment: Boolean
+    chargeAmount: Float
+    refundAmount: Float
+    pendingAmount: Float
+    pgStatus: String
+    pgMessage: String
+    createdAt: Datetime!
+    updatedAt: Datetime!
+
+    #Relationn
+    gym: Gym
+    customer: Customer
+    membership: Membership
+    orderGymClass: OrderGymClass
+    paymentMethod: PaymentMethod
+    orderPrivateCoach: OrderPrivateCoach
+    orderPOS: PosOrder
+    createdBy: Admin!
+}
+
+type PaymentPaymentMethod {
+    paymentScheme: OrderPaymentScheme
+    cardType: String
+}
+
+type PaymentInvoice {
+    amount: Float
+    currency: String
+    date: Datetime
+    installmentScheduledDate: Datetime
+    paymentMethod: PaymentPaymentMethod
+    status: InvoicePaymentStatus
+}
+
+type DiscountDetails {
+    id: ID
+    name: String
+    percentage: Float
+    fixedAmount: Float
+    maxLimit: Float
+}
+
+type TransactionMembershipAction {
+    id: ID
+    type: String
+    reason: String
+    note: String
+}
+
+type TransactionOrderEvent {
+    id: ID
+    shortCode: String
+    userId: ID
+    count: Int
+    subtotal: Float
+    total: Float
+    amountDue: Float
+    currency: String
+    paymentStatus: String
+    status: String
+    event: TransactionOrderEventEvent
+}
+
+type TransactionOrderEventEvent {
+    id:ID
+    name: String
+    startDate: Date
+    endDate: Date
+    price: Float
+    currency: String
+}
+
+enum OrderError {
+    MISSING_PARAMS
+    NOT_EXISTS
+    EXCEPTION
+    TRANSACTION_EXCEPTION
+    NOT_ALLOWED
+}
+
+enum SalesByType {
+    CUSTOMER
+    ADMIN
+}
+
+enum DateSorting {
+    ASC
+    DESC
+}
+
+extend type Query {
+    payments(paging: PaginatorInput! params: PaymentFilters!): PaymentPayload! @requireAuth @requirePermissions(permissions: ["payments:view"])
+    paymentsByAuth(paging: PaginatorInput! params: PaymentFilters): PaymentPayload! @requireAuth
+}
+
+extend type Mutation {
+    sendEmailsToPurchasedMemberships(params: SendEmailsToPurchasedMembershipsFilters): SendEmailsToPurchasedMembershipsPayload! @requireAuth
+}
+
+type SendEmailsToPurchasedMembershipsPayload {
+    count: Int!
+}
+
+input SendEmailsToPurchasedMembershipsFilters {
+    gymId: ID
+    startDate: String!
+    endDate: String!
+}
+
+input BillingParams {
+    classId: ID
+    serviceId: ID
+    paymentPlanId: ID
+    orderType: OrderType!
+    customerId: ID!
+    startDate: Date
+    endDate: Date
+}
+
+input PaymentFilters {
+    invoiceNo: String
+    customerId: ID
+    orderType: OrderType
+    orderTypes: [OrderType!]
+    gymIds: [ID!]
+    sort: DateSorting
+    startDate: Datetime
+    endDate: Datetime
+    discount: Boolean
+    invoiceType: InvoiceType
+    leadSource: [String!]
+    isLeadOrders: Boolean
+}
+
+type PaymentPayload {
+    list: [Payment!]
+    paging: PaginatorOutputUpdated
+}
+
+enum InvoiceType {
+    REFUND
+    CHARGE
+}
+
+enum InvoicePaymentStatus {
+    inactive
+    success
+    pending
+    failure
+    scheduled
+    scheduled_installment
+}
+
+enum LeadStatus {
+    HOT
+    COLD
+    TRIAL
+    FREE_TRIAL_EXPIRED
+    EXPIRED
+    NEW_MEMBER
+    NEW_MEMBER_FUTURE
+    RENEWED_MEMBER
+    RENEWED_MEMBER_FUTURE
+    MEMBER
+    CANCELLED
+    TERMINATED
+    FUTURE_MEMBER
+    PENDING_PAYMENT
+    REFERAL
+    PENDING_SUBSCRIPTION_RETRY
+    PENDING_SUBSCRIPTION_FAILED
+}
+
+enum OrderType {
+    POS
+    PASS
+    PAYMENT
+    GYM_CLASS
+    MEMBERSHIP
+    PRIVATE_COACH
+    MEMBERSHIP_RENEW
+    MEMBERSHIP_FREEZE
+    LAUNCH_BOOKING_GYM_CLASS
+}

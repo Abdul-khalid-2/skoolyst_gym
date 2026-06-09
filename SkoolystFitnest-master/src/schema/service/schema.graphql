@@ -1,0 +1,179 @@
+######################################################################################################
+## Queries
+######################################################################################################
+
+extend type Query {
+  service(id: ID!): ServicePayload! @requireAuth @requirePermissions(permissions: ["service:view"])
+  services(paging: PaginatorInput, params: ServiceFilter): ServicesPayload! @requireAuth @requirePermissions(permissions: ["service:view"])
+}
+
+type Service {
+  id: ID!
+  name: String!
+  code: String!
+  description: String
+  benefits: [String!]
+  serviceCategoryId: ID!
+  serviceCategory: [ServiceCategory]!
+  serviceCategoryIds: [ID!]!
+  brandId: ID!
+  brand: Brand
+  extraCost: CurrencyValue!
+  totalCost: CurrencyValue!
+  pricePerSession: CurrencyValue!
+  """
+  Validity in days
+  """
+  serviceValidity: Int!
+  cancellationTimeDays: Float!
+  cancellationTimeHours: Float!
+  cancellationTimeMin: Float!
+  offAmount: Float!
+  status: GlobalStatusType
+  gender: GlobalGenderType!
+  sessionSiteType: SessionSiteType!
+  onlineLink: String
+  serviceType: ServiceType!
+  """
+  Duration of the single session (e.g. 40 (min))
+  """
+  sessionDuration: Int!
+  """
+  Number of total sessions in contract
+  """
+  totalSessions: Int!
+  groupNumber: Int
+  isBookable: Boolean!
+  commissionable: Boolean!
+  packageFeatures: [String]
+  servicePack: Boolean
+  createdBy: Admin!
+  lastUpdatedBy: Admin
+  createdAt: Datetime!
+  updatedAt: Datetime!
+}
+
+type ServicePayload {
+  data: Service
+	errors: [ServiceError]
+	status: Boolean
+	errorMessage: String
+}
+
+type ServicesPayload {
+  list: [Service]
+  paging: PaginatorOutputUpdated
+}
+
+input ServiceFilter {
+  searchText: String
+  status: GlobalStatusType
+  isBookable: Boolean
+  commissionable: Boolean
+  servicePack: Boolean
+  brandId: ID
+}
+
+type ServiceBrandAddress {
+  id: ID
+  city: String
+  state: String
+  floorNo: String
+  street: String
+  zipCode: String
+  building: String
+  unitNumber: String
+  shortAddress: String
+  geoLocation: GeoLocation
+  country: ServiceBrandAddressCountry
+}
+
+type ServiceBrandAddressCountry {
+  id: ID,
+  name: String
+  isoCode: String
+  dialCode: String
+  vat: Float
+  vatId: String
+  currency: ServiceCountryCurrency
+}
+
+type ServiceCountryCurrency {
+  name: String
+  code: String
+  symbol: String
+}
+
+######################################################################################################
+## Mutations
+######################################################################################################
+
+extend type Mutation {
+  saveService(input: SaveServiceInput!): SaveServicePayload @requireAuth @requirePermissions(permissions: ["service:upsert"])
+}
+
+input SaveServiceInput {
+  id: ID
+  name: String!
+  code: String
+  description: String
+  benefits: [String!]
+  serviceCategoryIds: [ID!]!
+  totalCost: CurrencyValue!
+  brandId: ID!
+  """
+  Validity in days
+  """
+  serviceValidity: Float
+  cancellationTimeDays: Float
+  cancellationTimeHours: Float
+  cancellationTimeMin: Float
+  status: GlobalStatusType
+  sessionSiteType: SessionSiteType
+  onlineLink: String
+  serviceType: ServiceType
+  """
+  Duration of the single session (e.g. 40 (min))
+  """
+  sessionDuration: Int!
+  """
+  Number of total sessions in contract
+  """
+  totalSessions: Int!
+  groupNumber: Int
+  isBookable: Boolean
+  commissionable: Boolean
+  gender: GlobalGenderType
+  packageFeatures: [String]
+  servicePack: Boolean
+}
+
+type SaveServicePayload {
+  data: Service
+  errorMessage: String
+  status: Boolean
+  errors: [ServiceError!]
+}
+
+######################################################################################################
+## Enums
+###################
+
+enum ServiceError {
+  DUPLICATE_NAME
+  INVALID_ID
+  INVALID_GROUP_NUMBER
+  INVALID_SERVICE_PACKAGE_FEATURES
+  INTERNAL_SERVER_ERROR
+  INVALID_BRAND
+  NOT_ALLOWED
+}
+enum SessionSiteType {
+  ONSITE
+  ONLINE
+}
+
+enum ServiceType {
+  SINGLE_SESSION
+  GROUP_SESSION
+}

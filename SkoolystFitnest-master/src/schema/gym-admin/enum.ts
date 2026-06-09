@@ -1,0 +1,5 @@
+export const GymAdminError = {
+  DUPLICATE_ADMIN: 'DUPLICATE_ADMIN',
+  INVALID_ID: 'INVALID_ID',
+  INVALID_GYM: 'INVALID_GYM',
+};

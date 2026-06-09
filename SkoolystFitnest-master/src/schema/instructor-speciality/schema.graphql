@@ -1,0 +1,74 @@
+######################################################################################################
+## Queries
+######################################################################################################
+
+extend type Query {
+  instructorSpecialities(filter: InstructorSpecialityFilter): [InstructorSpeciality] @requireAuth
+  instructorGalleryCategories(params: InstructorGalleryCategoriesFilter): InstructorGalleryCategoriesPayload!
+
+}
+
+type InstructorSpeciality {
+  id: ID!
+  name: String!
+  icon: String
+  type: InstructorSpecialityType!
+  status: GlobalStatusType!
+}
+
+input InstructorGalleryCategoriesFilter {
+  instructorId: ID!
+  limit: Int!
+}
+
+input InstructorSpecialityFilter {
+  status: String
+  type: InstructorSpecialityType
+}
+
+######################################################################################################
+## Mutations
+######################################################################################################
+
+extend type Mutation {
+  instructorSpecialityUpsert(input: InstructorSpecialityInput!): SaveInstructorSpecialityPayload
+  @requireAuth
+  @requirePermissions(permissions: ["instructorSpeciality:upsert"])
+}
+
+input InstructorSpecialityInput {
+  id: ID
+  name: String!
+  icon: String
+  type: InstructorSpecialityType!
+  status: GlobalStatusType!
+}
+
+type SaveInstructorSpecialityPayload {
+  instructorSpeciality: InstructorSpeciality
+  error: instructorSpecialityError
+  errors: [instructorSpecialityError!]
+}
+
+
+type InstructorGalleryCategoriesPayload {
+  list: [InstructorGalleryCategories!]
+}
+
+type InstructorGalleryCategories {
+  id: ID!
+  name: String!
+  icon: String
+  subtitle: String
+
+}
+
+enum instructorSpecialityError {
+  DUPLICATE_NAME
+  INVALID_ID
+}
+
+enum InstructorSpecialityType {
+  SPECIALITY
+  GALLERY_TYPE
+}

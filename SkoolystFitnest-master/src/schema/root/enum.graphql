@@ -1,0 +1,38 @@
+enum GlobalStatusType {
+    ACTIVE
+    INACTIVE
+}
+
+enum GlobalGenderType {
+		ANY
+    MALE
+    FEMALE
+    RATHER_NOT_SAY
+}
+
+type GlobalCountryStateCity {
+    id: ID!
+    name: String!
+}
+
+enum PaymentStatus {
+    PENDING
+    PENDING_PAYMENT
+    SUCCESS
+    FAILURE
+	REFUNDED
+}
+
+enum OrderPaymentScheme {
+    KNET
+    STC_PAY
+    MADA
+    AMEX
+    CARD
+    ADD_CARD
+    SAVED_CARD
+    APPLE_PAY
+    GOOGLE_PAY
+    LAUNCH # TODO: This is only for launch because there won't be payment at launch, after launch remove this
+    CASH
+}

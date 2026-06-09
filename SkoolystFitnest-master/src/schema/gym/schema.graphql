@@ -1,0 +1,343 @@
+type Gym {
+    id: ID!
+    name: String!
+    brandId: ID!
+    prefix: String
+    description: String
+    email: String!
+    logo: String
+    imageUrl: String
+    phone: String!
+    phoneCode: String!
+    phoneNumber: String!
+    shortAddress: String
+    street: String
+    unitNumber: String
+    floorNo: String
+    building: String
+    cityId: String
+    zipCode: String
+    geoLocation: GeoLocation
+    stateId: String
+    status: GlobalStatusType!
+    opening: GymOpening
+    gsReminder: Boolean
+    gsApiKey: String
+    gsSourceNo: String
+    gsSourceName: String
+    gsTemplate: String
+    deviceIp: String
+    createdAt: Datetime!
+    updatedAt: Datetime!
+    createdById: ID!
+    lastUpdatedById: ID!
+    taxMode: TaxMode
+
+    # Relations
+    brand: Brand!
+    city: City!
+    createdBy: Admin!
+    lastUpdatedBy: Admin
+}
+
+enum SubscriptionTypes {
+    INACTIVE
+    VENDOR_PORTAL
+    SAAS
+}
+
+type RulesPayload {
+    heading: String!
+    description: String!
+}
+
+input GymAmenityInput {
+    id: ID
+    isInclude: Boolean!
+}
+
+enum SocialMedias {
+    FACEBOOK
+    TWITTER
+    INSTAGRAM
+    YOUTUBE
+    LINKEDIN
+    TIKTOK
+    SNAPCHAT
+}
+
+type GymAddressGeoLocation {
+    type: String
+    coordinates: [Float]
+}
+
+type GeoLocation {
+    type: String
+    coordinates: [Float]
+}
+
+type VSocialMediaReference {
+    profileType: SocialMedias!
+    profileLink: String!
+}
+
+enum SubscriptionTypes {
+    INACTIVE
+    VENDOR_PORTAL
+    SAAS
+}
+
+extend type Query {
+    gym(id: ID): GymPayload! @requireAuth @requirePermissions(permissions: ["gym:view"])
+    gyms(paging: PaginatorInput!, params: GymsFilter): GymsPayload! @requireAuth @requirePermissions(permissions: ["gym:view"])
+}
+
+extend type Mutation {
+    createGym(input: CreateGymInput!): SaveGymPayload @requireAuth @requirePermissions(permissions: ["gym:create"])
+    updateGym(input: UpdateGymInput!): SaveGymPayload @requireAuth @requirePermissions(permissions: ["gym:update"])
+    saveGymOptions(input: GymOptionsInput!): SaveGymPayload @requireAuth @requirePermissions(permissions: ["gym:update"])
+    saveGymStatuses(input: GymStatusesInput!): GymStatusesPayload @requireAuth @requirePermissions(permissions: ["gym:update"])
+}
+
+type GymPayload {
+    data: Gym
+    errors: [GymError]
+    status: Boolean
+    errorMessage: String
+}
+
+input CreateGymInput {
+    name: String!
+    prefix: String
+    description: String
+    email: String!
+    logo: String
+    brandId: ID!
+    images: [String!]
+    phoneCode: String!
+    phoneNumber: String!
+    shortAddress: String
+    floorNo: String
+    building: String
+    street: String
+    unitNumber: String
+    zipCode: String
+    cityId: String!
+    stateId: String
+    longitude: Float
+    latitude: Float
+    adminIds: [ID!]
+    taxMode: TaxMode
+    gsReminder: Boolean
+    gsApiKey: String
+    gsSourceNo: String
+    gsSourceName: String
+    gsTemplate: String
+    deviceIp: String
+}
+
+input UpdateGymInput {
+    id: ID!
+    name: String!
+    prefix: String
+    description: String
+    email: String!
+    logo: String
+    brandId: ID!
+    images: [String!]
+    phoneCode: String!
+    phoneNumber: String!
+    shortAddress: String
+    floorNo: String
+    building: String
+    street: String
+    unitNumber: String
+    zipCode: String
+    cityId: String!
+    stateId: String
+    longitude: Float
+    latitude: Float
+    adminIds: [ID!]
+    taxMode: TaxMode
+    gsReminder: Boolean
+    gsApiKey: String
+    gsSourceNo: String
+    gsSourceName: String
+    gsTemplate: String
+    deviceIp: String
+}
+
+input GymOptionsInput {
+    id: ID!
+    gsReminder: Boolean
+    gsApiKey: String
+    gsSourceNo: String
+    gsSourceName: String
+    gsTemplate: String
+}
+
+input RulesInput {
+    heading: String!
+    description: String!
+}
+
+input inputGymStatusObj {
+    gymId: String!
+    status: GlobalStatusType!
+}
+
+input GymStatusesInput {
+    brandId: ID!
+    statuses: [inputGymStatusObj!]
+}
+
+enum PriceType {
+    HOURLY
+    CLASS
+    NONE_OF_THEM
+}
+
+enum GymStatus {
+    ACTIVE
+    TEMP_CLOSED
+    COMING_SOON
+    INACTIVE
+}
+
+input VSocialMediaReferenceInput {
+    profileType: SocialMedias!
+    profileLink: String!
+}
+
+type SaveGymPayload {
+    data: Gym
+    errors: [GymError]
+    status: Boolean
+    errorMessage: String
+}
+
+type GymStatusesPayload {
+    status: Boolean
+    errors: [GymError]
+    errorMessage: String
+}
+
+enum GymError {
+    DUPLICATE_NAME
+    DUPLICATE_PREFIX
+    INVALID_ID
+    ADMIN_ALREADY_EXISTS
+    INVALID_PHONE
+    NOT_ALLOWED
+    TRIAL_DAYS_INVALID
+    TRAIL_TIME_RANGE_REQUIRED
+    SALIENT_FEATURES_REQUIRED
+    TRIAL_DAYS_AVAILABLE_REQUIRED
+    EXCEPTION
+    SUBSCRIPTION_TYPE_SAME
+    INVALID_PAYMENT_GATEWAY_DETAILS
+}
+
+enum GymPaymentGateway {
+    TAP
+    STRIPE
+}
+
+enum TaxMode {
+    NO_TAXES
+    INCLUSIVE
+    EXCLUSIVE
+}
+
+input UpdateGymPaymentGatewayInput {
+    gymId: ID!
+    paymentProvider: GymPaymentGateway!
+    isPaymentGatewayEnabled: Boolean!
+    tapMerchantId: String!
+    masterMerchantId: String!
+    tapSecretKey: String!
+    tapPublicKey: String!
+    tapAndroidAppSecretKey: String!
+    tapIosAppSecretKey: String!
+    tapAppPublicKey: String!
+}
+
+type GymPaymentGatewayDetail {
+    id: ID!
+    name: String
+    isPaymentGatewayEnabled: Boolean
+    paymentProvider: GymPaymentGateway
+    tapMerchantId: String
+    masterMerchantId: String
+    tapSecretKey: String
+    tapPublicKey: String
+    tapAndroidAppSecretKey: String
+    tapIosAppSecretKey: String
+    tapAppPublicKey: String
+}
+
+type SaveGymPaymentGatewayPayload {
+    gymPaymentGateway: GymPaymentGatewayDetail
+    error: GymError
+    errors: [GymError!]
+    errorMessage: String
+}
+
+type GymAmenity {
+    isInclude: Boolean!
+    id: ID
+    name: String!
+    icon: String
+    status: GlobalStatusType!
+}
+
+type GymOpening {
+    isOpen: Boolean!
+    startTime: String
+    endTime: String
+    openDuration: Int
+    operatingTime: TimeRange
+    operatingTimeStr: String
+}
+
+type TimeRange {
+    begin: Datetime!
+    end: Datetime!
+}
+
+input GymsFilter {
+    searchText: String
+    status: GymStatus
+    gymId: ID
+    countryId: ID
+    brandId: ID
+    price: GymPriceFilter
+    openGyms: Boolean
+    requiredAmenities: [String]
+    workoutMachines: [String]
+    subscriptionType: SubscriptionTypes
+}
+
+input GymPriceFilter {
+    minPrice: Float
+    maxPrice: Float
+}
+
+input GymsListFilter {
+    searchText: String
+    status: GymStatus
+    gymId: ID
+    countryId: ID
+    brandId: ID
+    price: GymPriceFilter
+    openGyms: Boolean
+    requiredAmenities: [String]
+    workoutMachines: [String]
+    subscriptionType: SubscriptionTypes
+    appId: String
+}
+
+type GymsPayload {
+    list: [Gym!]
+    paging: PaginatorOutputUpdated
+}

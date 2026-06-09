@@ -1,0 +1,70 @@
+"""
+GymAdmin
+"""
+type GymAdmin {
+  id: ID!
+  gym: Gym!
+  admin: Admin!
+  createdBy: Admin!
+  lastUpdatedBy: Admin!
+  createdAt: Datetime!
+  updatedAt: Datetime!
+}
+
+extend type Query {
+  gymAdmin(id: ID!): GymAdmin
+    @requireAuth
+    @requirePermissions(permissions: ["admins:view", "gym:view", "gymadmin:view"])
+  gymAdmins(paging: PaginatorInput!, params: GymAdminsFilter): GymAdminsPayload!
+    @requireAuth
+    @requirePermissions(permissions: ["admins:view", "gym:view", "gymadmin:view"])
+}
+
+extend type Mutation {
+  saveGymAdmin(input: SaveGymAdminInput!): SaveGymAdminPayload
+    @requireAuth
+    @requirePermissions(permissions: ["developer:all"])
+  saveGymsAdminsTable(gymId: ID!, input: [SaveGymsAdminsTableInput]): SaveGymAdminTablePayload
+    @requireAuth
+    @requirePermissions(permissions: ["developer:all"])
+}
+
+type GymAdminsPayload {
+  list: [GymAdmin]
+  paging: PaginatorOutput
+}
+
+input GymAdminsFilter {
+  searchText: String
+  gymId: ID
+  adminId: ID
+}
+
+input SaveGymAdminInput {
+  id: ID
+  gymId: ID!
+  adminId: ID!
+}
+
+input SaveGymsAdminsTableInput {
+  adminId: ID!
+}
+
+type SaveGymAdminPayload {
+  gymAdmin: GymAdmin
+  error: GymAdminError
+  errors: [GymAdminError!]
+}
+
+type SaveGymAdminTablePayload {
+  # gymsAdmins: [GymAdmin]
+  updated: Boolean
+  error: GymAdminError
+  errors: [GymAdminError!]
+}
+
+enum GymAdminError {
+  DUPLICATE_ADMIN
+  INVALID_ID
+  INVALID_GYM
+}

@@ -1,0 +1,202 @@
+"""
+A saved customer card token
+"""
+type CustomerCardToken {
+  id: ID!
+  """
+  token type: e.g. card
+  """
+  sourceToken: String
+  type: String
+  # do not expose customer and source token yet
+  #  """
+  #  for checkout will be something like src_*****
+  #  """
+  #  sourceToken: String!
+  #  """
+  #  for checkout will be something like cus_*****
+  #  """
+  #  customerToken: String
+  #    """
+  #    app customer who holds the card
+  #    """
+  #    customer: Customer!
+  """
+  card expiry month
+  """
+  expiryMonth: Int!
+  """
+  card expiry year
+  """
+  expiryYear: Int!
+  """
+  name on the card
+  """
+  name: String
+  """
+  Visa, Mastercard,UPayment, KNet
+  """
+  scheme: String
+  """
+  card no. last 4 digits
+  """
+  last4: String!
+  """
+  the card issuer BIN usually card no. first 6 digits
+  """
+  bin: String
+  """
+  debit / credit ...
+  """
+  cardType: String
+  """
+  consumer / commercial
+  """
+  cardCategory: String
+  """
+  bank who issued the card
+  """
+  issuer: String
+  """
+  issuer country ISO-2 code
+  """
+  issuerCountry: String
+  """
+  the issuer/card scheme product identifier
+  """
+  productId: String
+  """
+  the issuer/card scheme product type
+  """
+  productType: String
+  """
+  what payment provider issued this card token
+  """
+  paymentProvider: PaymentProvider!
+  """
+  mark the card token as default to use
+  """
+  isDefault: Boolean!
+  """
+  card token status. e.g.
+  """
+  status: CustomerCardTokenStatus!
+
+  gymId: ID
+}
+
+enum CustomerCardTokenStatus {
+  ACTIVE
+  INACTIVE
+}
+
+input CustomerCardTokenInput {
+  token: String!
+}
+
+input CustomerCardTokenFromAdminInput {
+  token: String!
+  customerId: ID!
+  gymId: ID!
+}
+
+type CustomerCardTokenSavePayload {
+  """
+  The Customer card token which was saved/updated
+  """
+  customerCardToken: CustomerCardToken
+  """
+  The first validation error that occured
+  """
+  error: CustomerCardTokenSaveError
+  """
+  All validation errors
+  """
+  errors: [CustomerCardTokenSaveError!]
+  """
+  Used to handle when 3ds was ON
+  """
+  paymentUrl: String
+  """
+  Error message as string
+  """
+  errorMessage: String
+}
+
+enum CustomerCardTokenSaveError {
+  """
+  This token is already saved
+  """
+  DUPLICATE_TOKEN
+  """
+  Customer must exist
+  """
+  INVALID_CUSTOMER
+
+  NO_DATA_PROVIDED
+  INVALID_TOKEN
+  INVALID_AMOUNT
+  INVALID_CURRENCY
+  INVALID_CUSTOMER_ID
+  SOURCE_WAS_NOT_RECEIVED_FROM_CKO
+  CUSTOMER_WAS_NOT_RECEIVED_FROM_CKO
+  PROCESSING_ERROR
+}
+
+enum CustomerCardTokenSource {
+  MOBILE
+  ADMIN_PLATFORM
+}
+
+extend type Query {
+  customerCardToken(id: ID!): CustomerCardToken @requireAuth
+  getCustomerCardTokens(gymId: ID!): [CustomerCardToken]! @requireAuth
+  getCustomerCardTokensFromAdmin(customerId: ID!, gymId: ID!, source: CustomerCardTokenSource): [CustomerCardToken]!
+    @requireAuth
+    @requirePermissions(permissions: ["customerCardTokenFromAdmin:view"])
+}
+
+extend type Mutation {
+  """
+  Save a customer card token from mobile
+  """
+  customerCardTokenSave(customerCardTokenInput: CustomerCardTokenInput!): CustomerCardTokenSavePayload! @requireAuth
+  """
+  Save a customer card token from admin
+  """
+  customerCardTokenFromAdminSave(
+    customerCardTokenInput: CustomerCardTokenFromAdminInput!
+  ): CustomerCardTokenSavePayload! @requireAuth @requirePermissions(permissions: ["customerCardTokenFromAdmin:upsert"])
+  """
+  Set a customer card token as default
+  """
+  customerCardTokenSetDefault(id: ID!, isDefault: Boolean!): CustomerCardToken! @requireAuth
+  customerCardTokenSetDefaultFromAdmin(id: ID!, isDefault: Boolean!, customerId: ID!): CustomerCardToken!
+    @requireAuth
+    @requirePermissions(permissions: ["customerCardTokenFromAdmin:upsert"])
+  """
+  delete a customer card token as default
+  """
+  customerCardTokenDelete(sourceToken: String!): Boolean! @requireAuth
+  customerCardTokenDeleteFromAdmin(sourceToken: String, customerId: ID!, id: ID): Boolean!
+    @requireAuth
+    @requirePermissions(permissions: ["customerCardTokenFromAdmin:delete"])
+  """
+  Save a tap customer card token from admin
+  """
+  tapSaveCustomerCardTokenFromAdmin(
+    customerCardTokenInput: CustomerCardTokenFromAdminInput!
+  ): CustomerCardTokenSavePayload! @requireAuth @requirePermissions(permissions: ["customerCardTokenFromAdmin:upsert"])
+  """
+  Save a tap customer card token from mobile
+  """
+  tapSaveCustomerCardToken(
+    gymId: ID!, token: String!
+  ): CustomerCardTokenSavePayload! @requireAuth
+
+}
+
+enum PaymentProvider {
+  CHECKOUT
+  TAP
+}

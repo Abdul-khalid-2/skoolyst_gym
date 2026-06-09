@@ -1,0 +1,128 @@
+{
+  "name": "skoolystfitnest-ui",
+  "version": "1.0.0",
+  "description": "SkoolystFitness Desktop Application",
+  "author": "Salman Kashfy",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "electron:compile": "tsc -p electron/tsconfig.json && tsc -p electron/tsconfig.preload.json",
+    "electron:dev": "npm run electron:compile && electron .",
+    "electron:pack": "node electron-pack.cjs",
+    "electron:installer": "node electron-installer.cjs",
+    "electron:create-installer": "node create-installer.cjs",
+    "electron:full-build": "npm run electron:pack && npm run electron:create-installer",
+    "electron:build-installer": "npm run build && npm run electron:compile && npx electron-packager . SkoolystFitness --platform=win32 --arch=x64 --out=installer-build --overwrite --asar=false"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@emotion/react": "^11.13.3",
+    "@emotion/styled": "^11.13.0",
+    "@fontsource/roboto": "^5.1.0",
+    "@fullcalendar/core": "^6.1.15",
+    "@fullcalendar/interaction": "^6.1.15",
+    "@fullcalendar/react": "^6.1.15",
+    "@fullcalendar/timegrid": "^6.1.15",
+    "@mui/icons-material": "^6.1.0",
+    "@mui/material": "^6.1.0",
+    "@mui/x-charts": "^8.1.0",
+    "@mui/x-date-pickers": "^7.23.6",
+    "@mui/x-date-pickers-pro": "^7.28.3",
+    "@stripe/react-stripe-js": "^3.7.0",
+    "@stripe/stripe-js": "^7.3.0",
+    "@toolpad/core": "^0.6.0",
+    "axios": "^1.7.7",
+    "dayjs": "^1.11.13",
+    "file-saver": "^2.0.5",
+    "libphonenumber-js": "^1.11.8",
+    "lodash": "^4.17.21",
+    "node-zklib": "^1.3.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-draggable": "^4.4.6",
+    "react-hook-form": "^7.53.0",
+    "react-otp-input": "^3.1.1",
+    "react-photo-editor": "^3.0.0",
+    "react-router": "^6.26.2",
+    "react-router-dom": "^6.26.2",
+    "react-toastify": "^10.0.5",
+    "utc": "^0.1.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^19.0.1",
+    "@eslint/js": "^9.9.0",
+    "@types/lodash": "^4.17.21",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react-swc": "^3.5.0",
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12",
+    "electron-packager": "^17.1.2",
+    "eslint": "^9.9.0",
+    "eslint-plugin-react-hooks": "^5.1.0-rc.0",
+    "eslint-plugin-react-refresh": "^0.4.9",
+    "fs-extra": "^11.3.3",
+    "globals": "^15.9.0",
+    "png-to-ico": "^3.0.1",
+    "typescript": "^5.5.3",
+    "typescript-eslint": "^8.0.1",
+    "vite": "^5.4.1"
+  },
+  "build": {
+    "appId": "com.skoolystfitnest.desktop",
+    "productName": "SkoolystFitness",
+    "directories": {
+      "output": "release",
+      "buildResources": "build-resources"
+    },
+    "files": [
+      "renderer/**/*",
+      "electron/main.js",
+      "electron/preload.js",
+      "electron/icon.png",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "electron/scripts",
+        "to": "scripts",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "temp-node-modules",
+        "to": "node_modules",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "asar": false,
+    "npmRebuild": false,
+    "nodeGypRebuild": false,
+    "buildDependenciesFromSource": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SkoolystFitness"
+    }
+  }
+}

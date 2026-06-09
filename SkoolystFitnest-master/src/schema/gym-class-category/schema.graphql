@@ -1,0 +1,66 @@
+######################################################################################################
+## Queries
+######################################################################################################
+
+extend type Query {
+    gymClassCategory(id: ID!, gymId: String, gymIds: [String], shortDateRange: Boolean): GymClassCategory!
+    gymClassCategories(paging: PaginatorInput, params: GymClassCategoryFilter): GymClassCategoryPayload!
+}
+
+type GymClassCategory {
+    id: ID!
+    name: String!
+    description: String
+    image: String
+    status: GlobalStatusType
+    createdAt: Datetime!
+    updatedAt: Datetime!
+    subtitle: String
+    gymClasses: [GymClass!]
+}
+
+type GymClassCategoryPayload {
+    list: [GymClassCategory]
+    paging: PaginatorOutput
+}
+
+input GymClassCategoryFilter {
+    searchText: String
+    status: GlobalStatusType
+    shortDateRange: Boolean
+}
+
+######################################################################################################
+## Mutations
+######################################################################################################
+
+extend type Mutation {
+    saveGymClassCategory(input: SaveGymClassCategoryInput!): SaveGymClassCategoryPayload
+    @requireAuth
+    @requirePermissions(permissions: ["all"])
+}
+
+input SaveGymClassCategoryInput {
+    id: ID
+    name: String!
+    description: String
+    image: String
+    status: GlobalStatusType!
+}
+
+type SaveGymClassCategoryPayload {
+    gymClassCategory: GymClassCategory
+    errorMessage: String
+    error: GymClassCategoryError
+    errors: [GymClassCategoryError!]
+}
+
+######################################################################################################
+## Enums
+###################
+
+enum GymClassCategoryError {
+    DUPLICATE_NAME
+    INVALID_ID
+    INVALID_GYM_ID
+}

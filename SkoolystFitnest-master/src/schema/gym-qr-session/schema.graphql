@@ -1,0 +1,68 @@
+enum GymQrSessionType {
+	MANUAL
+	GYM_QR_CODE
+	FINGERPRINT
+}
+
+enum GymQrSessionState {
+	CHECK_IN
+	CHECK_OUT
+	OVERTIME_IN
+	OVERTIME_OUT
+}
+
+type GymQrSession {
+	id: ID!
+	gymId: ID!
+	type: GymQrSessionType!
+	state: GymQrSessionState!
+	bioDate: String!
+	checkIn: String
+	checkOut: String
+	overtimeIn: String
+	overtimeOut: String
+	adminId: ID
+	customerId: ID
+
+	# Relations
+	gym: Gym!
+	admin: Admin
+	customer: Customer
+}
+
+extend type Query {
+	gymQrSessions(paging:PaginatorInput, params:GymQrSessionFilter): GymQrSessionPayload! @requireAuth @requirePermissions(permissions: ["gym_qr_session:view"])
+}
+extend type Mutation {
+	saveGymQrSession(input: SaveGymQrSessionInput!): SaveGymQrSessionPayload @requireAuth @requirePermissions(permissions: ["gym_qr_session:upsert"])
+}
+
+input SaveGymQrSessionInput {
+	gymId: ID!
+	state: GymQrSessionState!
+	bioDate: Date!
+	bioTime: String!
+	adminIds: [ID]
+	customerIds: [ID]
+}
+
+input GymQrSessionFilter {
+	gymId: ID!
+	adminId: ID
+	customerId: ID
+	startDate: Date
+	endDate: Date
+}
+
+type GymQrSessionPayload {
+	list: [GymQrSession!]
+	paging: PaginatorOutputUpdated
+}
+
+type SaveGymQrSessionPayload {
+	status: Boolean!
+	error: GymError
+	saved: Int
+	exists: Int
+	errorMessage: String
+}

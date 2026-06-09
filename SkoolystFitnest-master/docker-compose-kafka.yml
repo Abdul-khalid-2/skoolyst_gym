@@ -1,0 +1,20 @@
+version: '3.1'
+
+services:
+    # Zookeeper to manager kafka
+    zookeeper-1:
+        image: wurstmeister/zookeeper
+        container_name: zookeeper
+        ports:
+            - "2181:2181"
+
+    # Kafka - streaming the data
+    kafka-1:
+        image: wurstmeister/kafka
+        container_name: kafka-1
+        ports:
+            - "9092:9092"
+        environment:
+            KAFKA_ADVERTISED_HOST_NAME: localhost
+            KAFKA_ZOOKEEPER_CONNECT: zookeeper-1:2181
+            KAFKA_CREATE_TOPICS: "PASS_CRUD:3:1,ORDER_PASS:3:1"

@@ -1,0 +1,116 @@
+type Discount {
+	id: ID!
+	name: String!
+	discountOn: DiscountOn!
+	discountType: DiscountType!
+	status: DiscountStatus!
+	brandId: ID!
+	percentage: Float
+	fixedAmount: Float
+	maxLimit: Float
+	forMembers: Boolean
+	forNonMembers: Boolean
+	startDate: Date!
+	endDate: Date!
+	membershipPlanIds: [String!]
+	serviceIds: [String!]
+	classIds: [String!]
+	posProductIds: [String!]
+
+	#Relations
+	brand: Brand
+	createdBy: Admin
+	lastUpdatedBy: Admin
+}
+
+extend type Query {
+	discount(id: ID!): DiscountPayload! @requireAuth @requirePermissions(permissions: ["discount:view"])
+	discounts(paging: PaginatorInput!, params: DiscountsFilter): DiscountsPayload! @requireAuth @requirePermissions(permissions: ["discount:view"])
+}
+
+type DiscountPayload {
+	data: Discount
+	errors: [DiscountError]
+	status: Boolean
+	errorMessage: String
+}
+
+type DiscountsPayload {
+	list: [Discount!]
+	paging: PaginatorOutputUpdated
+	error: DiscountError
+	errors: [DiscountError!]
+	errorMessage: String
+}
+
+input DiscountsFilter {
+	searchText: String
+	discountOn: DiscountOn
+	discountType: DiscountType
+	status: DiscountStatus
+	brandId: ID
+	startDate: Date
+	endDate: Date
+	membershipId: String
+	serviceId: String
+	classId: String
+	posProductId: String
+}
+
+extend type Mutation {
+	saveDiscount(input: SaveDiscountInput!): DiscountPayload @requireAuth @requirePermissions(permissions: ["discount:upsert"])
+	deleteDiscount(discountId: ID!) : DeleteDiscountPayload @requireAuth @requirePermissions(permissions: ["discount:upsert"])
+}
+
+type DeleteDiscountPayload {
+	success: Boolean
+	error: DiscountError
+	errors: [DiscountError!]
+}
+
+input SaveDiscountInput {
+	id: ID
+	name: String!
+	discountOn: DiscountOn!
+	discountType: DiscountType!
+	status: GlobalStatusType!
+	brandId: ID!
+	percentage: CurrencyValue
+	fixedAmount: CurrencyValue
+	maxLimit: CurrencyValue
+	forMembers: Boolean
+	forNonMembers: Boolean
+	startDate: Date!
+	endDate: Date!
+	externalId: String
+	membershipPlanIds: [String!]
+	serviceIds: [String!]
+	classIds: [String!]
+	posProductIds: [String!]
+}
+
+enum DiscountError {
+	NOT_ALLOWED
+	DISCOUNT_NOT_FOUND
+	INVALID_ID
+	OFFER_VALUE_MISSING
+	MULTI_OFFER_ERROR
+	INVALID_DATE_RANGE
+}
+
+enum DiscountStatus {
+	ACTIVE
+	INACTIVE
+	EXPIRED
+}
+
+enum DiscountOn {
+	GYM_CLASS
+	MEMBERSHIP
+	PRIVATE_COACH
+}
+
+enum DiscountType {
+	FIXED
+	PERCENTAGE
+}

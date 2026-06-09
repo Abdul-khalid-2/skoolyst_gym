@@ -1,0 +1,54 @@
+type FreezeType {
+    id: ID!
+    name: String
+    brandId: ID
+    status: GlobalStatusType
+    numberDays: Int
+    price: Float
+    currency: String
+}
+
+extend type Query {
+    freezeTypes(paging: PaginatorInput, params: FreezeTypeFilter!): FreezeTypePayload!
+    @requireAuth
+    @requirePermissions(permissions: ["freeze_type:view"])
+}
+
+extend type Mutation {
+    saveFreezeType(input: SaveFreezeTypeInput!): SaveFreezeTypePayload
+    @requireAuth
+    @requirePermissions(permissions: ["freeze_type:upsert"])
+
+    deleteFreezeType(id: ID!): DeleteFreezeTypePayload
+    @requireAuth
+    @requirePermissions(permissions: ["freeze_type:delete"])
+}
+
+input SaveFreezeTypeInput {
+    id: ID
+    name: String!
+    brandId: ID!
+    numberDays: Int!
+    price: Float!
+}
+
+input FreezeTypeFilter {
+    brandId: ID!
+}
+
+type SaveFreezeTypePayload {
+    freezeType: FreezeType
+    error: GlobalError
+    errorMessage: String
+}
+
+type FreezeTypePayload {
+    list: [FreezeType]
+    paging: PaginatorOutputUpdated
+}
+
+type DeleteFreezeTypePayload {
+    status: Boolean
+    error: GlobalError
+    errorMessage: String
+}

@@ -1,0 +1,74 @@
+type Subscription {
+    id: ID!
+    name: String!
+    type: SubscriptionPlans
+    brandId: ID!
+    subscriptionPaymentPlanId: ID!
+    price: Float
+    currencySymbol: String
+    expiryDate: Datetime!
+    graceExpiryDate: Datetime!
+    duration: Int!
+    billingCycle: PaymentPlanInterval!
+    gymCount: Int
+    membershipCount: Int
+    status: SubscriptionStatus!
+    paymentStatus: PaymentStatus!
+    pgStatus: String
+    pgResponse: String
+    createdAt: Datetime!
+    updatedAt: Datetime!
+
+    # Relations
+    brand: Brand
+    subscriptionPaymentPlan: SubscriptionPaymentPlan
+}
+
+#------------------------
+# Query
+#------------------------
+extend type Query {
+    subscriptionPaymentSchemes(brandId:String!): SubscriptionPaymentSchemesPayload! @requireAuth @requirePermissions(permissions: ["subscription:purchase"])
+}
+
+#------------------------
+# Mutation
+#------------------------
+extend type Mutation {
+    purchaseSubscription(input:PurchaseSubscriptionInput!): PurchaseSubscriptionPayload! @requireAuth @requirePermissions(permissions: ["subscription:purchase"])
+}
+
+input PurchaseSubscriptionInput {
+    brandId: String!
+    transactionId: String
+    paymentMethodId: String
+    paymentScheme: PaymentScheme!
+    subscriptionPaymentPlanId: String!
+}
+
+type PurchaseSubscriptionPayload {
+    paymentUrl: String
+    status: Boolean!
+    error: SubscriptionError
+    errors: [SubscriptionError]
+    errorMessage: String
+}
+
+type SubscriptionPaymentSchemesPayload {
+    schemes: [PaymentScheme]
+}
+
+enum SubscriptionStatus {
+    ACTIVE
+    GRACE
+    EXPIRED
+}
+
+enum SubscriptionError {
+    INVALID_PLAN
+    NOT_ALLOWED
+    MISSING_PARAMS
+    BRAND_NOT_FOUND
+    PROCESSING_ERROR
+    SUBSCRIPTION_NOT_FOUND
+}

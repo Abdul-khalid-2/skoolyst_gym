@@ -1,0 +1,11 @@
+type ServicePack {
+	id:ID!
+	paymentPlanId:ID!
+	serviceId: ID
+	serviceQty: Int
+	classId:ID
+	classQty:Int
+
+	#Relations
+	service: Service
+}

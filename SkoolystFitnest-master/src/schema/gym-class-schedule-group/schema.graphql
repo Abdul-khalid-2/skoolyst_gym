@@ -1,0 +1,162 @@
+type GymClassScheduleGroup {
+	id: ID!
+	gymClassId: ID!
+	gymId: ID!
+	status: GlobalStatusType!
+	startDate: String!
+	endDate: String!
+	duration: Int
+	difficultyLevel: DifficultyLevel
+	age: Age
+	spots: Int
+	isPrivate: Boolean
+	gender: GlobalGenderType
+	estimatedCaloriesBurnt: String
+	dropInClient: Boolean
+	gymMemberClient: Boolean
+	dropInClientPrice: CurrencyValue
+	gymMemberClientPrice: CurrencyValue
+	externalId: String
+	sentNotification: Boolean
+	code: ID!
+	qrCodeUpdatedAt: Datetime
+	gymClassMembershipPrices: [ClassMembershipPrices]
+	createdAt: Datetime
+	updatedAt: Datetime
+	# Relations
+	gym: Gym
+	orderCount: Int
+	gymClass: GymClass
+	schedule: [GymClassWeeklySchedule!]
+	createdBy: Admin!
+	lastUpdatedBy: Admin
+}
+
+######################################################################################################
+## Queries
+######################################################################################################
+
+extend type Query {
+    gymClassGroupSchedule(id: ID!): GymClassScheduleGroupPayload @requireAuth @requirePermissions(permissions: ["class_schedule:view"])
+    gymClassGroupSchedules(paging: PaginatorInput, params:GymClassGroupScheduleFilter!): GymClassesScheduleGroupPayload! @requireAuth @requirePermissions(permissions: ["class_schedule:view"])
+}
+
+type GymClassesScheduleGroupPayload {
+	list: [GymClassScheduleGroup!]
+	paging: PaginatorOutputUpdated
+}
+
+type GymClassScheduleGroupPayload {
+	data: GymClassScheduleGroup
+	errors: [GymClassError]
+	status: Boolean
+	errorMessage: String
+}
+
+input GymClassGroupScheduleFilter {
+    searchText: String
+    gymId: ID!
+    instructorId: String
+    status: GlobalStatusType
+}
+
+######################################################################################################
+## Mutations
+######################################################################################################
+
+extend type Mutation {
+    saveGymClassScheduleGroup(input: GymClassScheduleGroupInput!): GymClassScheduleGroupPayload @requireAuth @requirePermissions(permissions: ["class_schedule:upsert"])
+    regenerateGymClassQrCodeV2(id: ID!): GymClassScheduleGroupPayload @requireAuth @requirePermissions(permissions: ["class_schedule:upsert"])
+    modifyGymClassSchedule(input: GymClassScheduleItemInput!): GymClassScheduleItemPayload @requireAuth @requirePermissions(permissions: ["class_schedule:modify","class_schedule:mark_done"])
+    cancelGymClassSchedule(input: cancelGymClassScheduleInput!): GymClassScheduleItemPayload @requireAuth @requirePermissions(permissions: ["class_schedule:upsert"])
+}
+
+type GymClassScheduleGroupPayload {
+    gymClassScheduleGroup: GymClassScheduleGroup
+    error: GymClassError
+    errorMessage: String
+    errors: [GymClassError!]
+}
+
+type GymClassScheduleItemPayload {
+    success: Boolean
+    error: GymClassError
+    errorMessage: String
+    errors: [GymClassError!]
+}
+
+input GymClassScheduleGroupInput {
+    id: ID
+    gymClassId: ID
+    externalGymClassId: String
+    gymId: String
+    status: GlobalStatusType!
+    startDate: Date!
+    endDate: Date!
+    duration: Float!
+    difficultyLevel: DifficultyLevel
+    age: AgeInput
+    spots: Int
+    gender: GlobalGenderType
+    isPrivate: Boolean
+    estimatedCaloriesBurnt: String
+    dropInClient: Boolean!
+    gymMemberClient: Boolean!
+    dropInClientPrice: CurrencyValue!
+    gymMemberClientPrice: CurrencyValue
+    pricingType: GymClassPricingType
+    sentNotification: Boolean
+    externalId: String
+    classMembershipPrices: [ClassMembershipPricesInput]
+    schedule: [GymClassScheduleInput!]
+}
+
+input GymClassScheduleInput {
+    id: ID
+    day: Int!
+    openTime: LocalTime!
+    duration: Float!
+    difficultyLevel: DifficultyLevel
+    gender: GlobalGenderType
+    age: AgeInput
+    spots: Int!
+    closeAllDay: Boolean
+    instructorIds: [ID!]!
+    isPrivate: Boolean
+    gymStudioId: ID
+    externalId: String
+}
+
+input GymClassScheduleItemInput {
+    scheduleGroupId: ID!
+    scheduleId: ID!
+    modifiedDate: Date!
+    modifiedTime: LocalTime!
+    oldDate: Date!
+    oldTime: LocalTime!
+    duration: Float!
+    spots: Int!
+    status: GymClassStatus
+    #gymStudioId: ID
+    #difficultyLevel: DifficultyLevel
+    instructorIds: [ID!]
+}
+
+input cancelGymClassScheduleInput {
+    scheduleGroupId: ID!
+    scheduleId: ID!
+    modifiedDate: Date!
+    modifiedTime: LocalTime!
+    oldDate: Date!
+    oldTime: LocalTime!
+}
+
+input ClassMembershipPricesInput {
+    membershipPlanIds: [String!]
+    price: CurrencyValue!
+}
+
+enum GymClassPricingType {
+    SINGLE
+    MULTIPLE
+}

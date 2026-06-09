@@ -1,0 +1,139 @@
+type PaymentPlan {
+	id: ID!
+	name: String!
+	type: PaymentType!
+	price: Float!
+	joiningFee: Float!
+	membershipPlanId: String!
+	paymentRecursionType: PaymentPlanInterval
+	paymentRecursionDuration: Int
+	hasEndDate: Boolean!
+	recursionDuration: Int
+	recursionPeriod: PaymentPlanInterval
+	chargeOnFirst: Boolean!
+	giftPeriodFree: Boolean!
+	gracePeriodDays: Int!
+	allowFreeze: Boolean!
+	surcharge: Float
+	installmentAmount: Float
+	installmentRounds: Int
+	installmentFrequencyType: InstallmentFrequencyType
+	allDays: Boolean
+	days: [String]
+	unlimited: Boolean
+	numberOfCheckIns: Int
+	interval: PaymentPlanInterval
+	numberOfTimes: Int
+	gymBuddyPrice: Float
+	bringGymBuddy: Boolean
+	freeOfCharge: Boolean
+	gymBuddyInterval: PaymentPlanInterval
+	customBilling: [Float]
+	externalId: String
+	batchNo: String
+	createdAt: Datetime!
+	updatedAt: Datetime!
+
+	#Relations
+	membershipPlan: MembershipPlan
+	createdBy: Admin
+	lastUpdatedBy: Admin
+	servicePacks: [ServicePack]
+}
+
+extend type Query {
+	paymentPlan(id: ID!): PaymentPlanPayload! @requireAuth @requirePermissions(permissions: ["payment_plan:view"])
+	paymentPlans(paging: PaginatorInput, params: PaymentPlanFilter!): PaymentPlansPayload @requireAuth @requirePermissions(permissions: ["payment_plan:view"])
+}
+
+extend type Mutation {
+	savePaymentPlan(input: SavePaymentPlanInput!): PaymentPlanPayload @requireAuth @requirePermissions(permissions: ["payment_plan:upsert"])
+	deletePaymentPlan(id: ID!): DeletePaymentPlanPayload @requireAuth @requirePermissions(permissions: ["payment_plan:delete"])
+}
+
+input PaymentPlanFilter {
+	brandId: ID!
+	status: String
+	searchText: String
+	membershipPlanId: ID
+}
+
+type PaymentPlanPayload {
+	data: PaymentPlan
+	errors: [GlobalError]
+	status: Boolean
+	errorMessage: String
+}
+
+type PaymentPlansPayload {
+	list: [PaymentPlan]
+	paging: PaginatorOutputUpdated
+	error: GlobalError
+	errors: [GlobalError]
+	errorMessage: String
+}
+
+input SavePaymentPlanInput {
+	id:ID
+	name: String!
+	type: PaymentType!
+	membershipPlanId: String!
+	price: Float!
+	joiningFee: Float
+	installmentAmount: Float
+	installmentRounds: Int
+	installmentFrequencyType: InstallmentFrequencyType
+	surcharge: Float
+	paymentRecursionDuration: Int
+	paymentRecursionType: PaymentPlanInterval
+	hasEndDate: Boolean
+	recursionDuration: Int
+	recursionPeriod: PaymentPlanInterval!
+	chargeOnFirst: Boolean
+	giftPeriodFree: Boolean
+	gracePeriodDays: Int
+	allowFreeze: Boolean
+	allDays: Boolean
+	days: [String]
+	unlimited: Boolean
+	numberOfCheckIns: Int
+	interval: PaymentPlanInterval
+	bringGymBuddy: Boolean
+	numberOfTimes: Int
+	gymBuddyInterval: PaymentPlanInterval
+	freeOfCharge: Boolean
+	gymBuddyPrice: Float
+	customBilling: [Float]
+	servicePacks: [ServicePackInput]
+}
+
+input ServicePackInput {
+	id: ID
+	serviceId: ID
+	serviceQty: Int!
+	classId:ID
+	classQty:Int
+}
+
+type DeletePaymentPlanPayload {
+	status: Boolean
+	error: CustomerError
+	errors: [CustomerError!]
+	errorMessage: String
+}
+
+enum PaymentType {
+	SINGLE
+	RECURRING
+	INSTALLMENT
+}
+
+enum InstallmentFrequencyType {
+	DAILY
+	WEEKLY
+	FORTNIGHTLY
+	MONTHLY
+	QUARTERLY
+	BIANNUALLY
+	ANNUALLY
+}

@@ -1,0 +1,16 @@
+type SubscriptionPaymentPlan {
+    id:ID!
+    name:String!
+    subscriptionPlanId:ID!
+    price: Float
+    duration: Int
+    status: GlobalStatusType
+    gymCount: Int
+    membershipCount: String
+    billingCycle: PaymentPlanInterval!
+    description: String
+
+    #Relation
+    country: Country!
+    subscriptionPlan: SubscriptionPlan!
+}

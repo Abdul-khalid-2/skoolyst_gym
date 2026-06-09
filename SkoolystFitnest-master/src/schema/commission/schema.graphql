@@ -1,0 +1,43 @@
+type Commission {
+    id: ID!
+    orderType: OrderType!
+    gymId: ID!
+    instructorId: ID!
+    serviceId: ID
+    classId: ID
+    customerId: ID!
+    type: CommissionType!
+    percentage: Float
+    amount: Float!
+    currencyCode: String!
+    currencySymbol: String!
+    paymentId: ID!
+    settlement: Boolean
+    createdAt: Datetime!
+    updatedAt: Datetime
+
+    # Relations
+    instructor: Instructor
+    customer: Customer
+    service: Service
+}
+
+#------------------------
+# Query
+#------------------------
+extend type Query {
+    ptCommission(paging: PaginatorInput, params: CommissionFilter): CommissionPayload! @requireAuth @requirePermissions(permissions: ["pt_commission_report:view"])
+}
+
+input CommissionFilter {
+    gymId: ID!
+    instructorId: ID
+    settlement: Boolean
+    startDate: Datetime
+    endDate: Datetime
+}
+
+type CommissionPayload {
+    list: [Commission!]
+    paging: PaginatorOutputUpdated
+}

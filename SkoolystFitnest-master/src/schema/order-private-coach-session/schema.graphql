@@ -1,0 +1,187 @@
+type OrderPrivateCoachSession {
+  id: ID!
+  shortCode: String
+  code: String
+  customerId: ID
+  customer: Customer
+  members: [Customer]
+  memberIds: [ID]
+  # instructor: OrderHistoryInstructor!
+  message: String
+  sessionContractId: ID
+  instructorId: ID
+  gymStudioId: ID
+  sessionDate: String
+  dayName: String
+  ratingScore: Float
+  openTime: LocalTime
+  openTimeLabel: String
+  openDuration: Float
+  closeTime: LocalTime
+  closeTimeLabel: String
+  amount: CurrencyValue
+  currencyCode: String
+  service: Service
+  instructor: Instructor
+  # if currentEvent is STARTED, STOPPED, ENDED, it means. its attended
+  # if currentEvent is null. its unattended
+  # if currentEvent is MISSED. its missed
+  # if currentEvent is CANCELED. its cancelled
+  currentEvent: InstructorSessionEventType
+
+  brandName: String
+  gymId: String
+  gymName: String
+  serviceName: String
+	serviceType: String
+  instructorImage: String
+  instructorName: String
+  instructorLongitude: Float
+  instructorLatitude: Float
+  attend: String
+  paymentStatus: String
+  status: PrivateCoachSessionStatus
+  # extras
+  attendStatus: PTSessionAttendStatus
+  isAttended: Boolean
+  isAttendable: Boolean
+  isPurchased: Boolean
+  isCancellable: Boolean
+  isAlreadyRatad: Boolean
+  isExpired: Boolean
+  isFree: Boolean
+}
+
+extend type Query {
+  instructorBookedSessions(
+    instructorId: ID!
+    forDate: Date!
+    timeZoneIdentifier: String
+  ): InstructorBookedSessionPayload!
+  instructorBookedSessionsByAuth(instructorId: ID!, serviceId: ID!): InstructorBookedSessionPayload! @requireAuth
+  # customer bookings (all)
+  customerAllBookedSessionsByAuth(paging: PaginatorInput): InstructorBookedSessionPayload! @requireAuth
+  # customer bookings (filters)
+  customerSessionsWithInstructor(
+    paging: PaginatorInput
+    params: CustomerSessionsWithInstructorParams!
+  ): InstructorBookedSessionPayload! @requireAuth
+  # show session contract booking detail on calender side bar
+  singleBookedPTSession(bookingId: ID!): OrderPrivateCoachSession @requireAuth
+  # show session contract bookings on calender
+  allBookedPTSessions(paging: PaginatorInput, params: AllBookedPTSessionsParams!): InstructorBookedSessionPayload!
+    @requireAuth
+  # show session contract bookings on mobile
+  sessionContractBookings(
+    paging: PaginatorInput!
+    params: SessionContractBookingsParams!
+  ): InstructorBookedSessionPayload! @requireAuth
+  # count attended session for customer
+  countAttendedPTSessions(params: CountAttendedPTSessionsParams!): Int
+  # count booked PT sessions of logged in instructor
+  bookedPTSessionsCount(params: BookedPTSessionsCountParams!): Int! @requireAuth
+  ptBookingDetails(paging: PaginatorInput, params: PTBookingDetailsFilter): PTBookingDetailsPayload!
+  @requireAuth
+}
+
+input PTBookingDetailsFilter {
+  sessionContractId: ID!
+  period: SessionContractBookingType!
+}
+
+type PTBookingDetailsPayload {
+  list: [OrderPrivateCoachSession]
+  paging: PaginatorOutputUpdated
+  errorMessage: String
+}
+
+input SessionContractBookingsParams {
+  """
+  User's current location
+  """
+  timeZoneIdentifier: String!
+  sessionContractId: ID
+  type: SessionContractBookingType!
+}
+
+input CustomerSessionsWithInstructorParams {
+  type: CustomerSessionsWithInstructorListType!
+}
+
+input AllBookedPTSessionsParams {
+  customerId: ID
+  instructorId: ID
+  instructorIds: [ID!]
+  sessionContractId: ID
+  startDate: Date!
+  endDate: Date!
+  gymId: ID
+}
+
+type InstructorBookedSessionPayload {
+  list: [OrderPrivateCoachSession!]
+}
+
+extend type Mutation {
+  """
+  DON'T USE X -> Depriecated
+  """
+  rateInstructorSession(input: RateInstructorSessionInput!): RateInstructorSessionPayload! @requireAuth
+}
+
+input RateInstructorSessionInput {
+  customerPrivateCoachSessionId: ID!
+  ratingScore: Float!
+}
+
+type RateInstructorSessionPayload {
+  success: Boolean
+  errorMessage: String
+  error: OrderPrivateCoachSessionError
+  errors: [OrderPrivateCoachSessionError!]
+}
+
+input CountAttendedPTSessionsParams {
+  customerId: ID!
+  gymId: ID
+}
+
+input BookedPTSessionsCountParams {
+  type: CountType!
+  gymId: ID
+}
+
+enum OrderPrivateCoachSessionError {
+  INVALID_SESSION_ID
+  INVALID_RATING_SCORE
+}
+
+enum SessionContractBookingType {
+  PREVIOUS
+  TODAY
+  UPCOMING
+  CANCELED
+}
+
+enum PrivateCoachSessionStatus {
+  ACTIVE
+  INACTIVE
+  CANCELED
+  INIT
+}
+
+enum InstructorSessionEventType {
+  STARTED
+  STOPPED
+  CANCELED
+  ENDED
+  MISSED
+  ACTIVE
+}
+
+enum CustomerSessionsWithInstructorListType {
+  PREVIOUS
+  TODAY
+  UPCOMMING
+  CANCELED
+}

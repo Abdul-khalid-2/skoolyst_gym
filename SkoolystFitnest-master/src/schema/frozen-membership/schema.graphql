@@ -1,0 +1,50 @@
+type FrozenMembership {
+    id: String
+    membershipId: String
+    isFrozen: Boolean
+    frozenById: ID!
+    freezePrice: Float
+    freezeNoDays: Int!
+    freezeDate: Date!
+    freezeTypeId: ID!
+    freezeTypeName: String
+    postFreezeDate: Date
+
+    # Relations
+    membership:Membership
+    freezeType:FreezeType
+}
+
+#extend type Query {
+#	gym(id: ID): Gym! @requireAuth @requirePermissions(permissions: ["gym:view"])
+#    gyms(paging: PaginatorInput!, params: GymsFilter): GymsPayload! @requireAuth @requirePermissions(permissions: ["gym:view"])
+#}
+extend type Mutation {
+    freezeMembership(input: FreezeInput!): FreezePayload
+    @requireAuth
+    @requirePermissions(permissions: ["membership:freeze"])
+
+    unfreezeMembership(membershipId: String!): UnfreezePayload
+    @requireAuth
+    @requirePermissions(permissions: ["membership:unfreeze"])
+}
+
+input FreezeInput {
+    membershipId: String!
+    freezeTypeId: String!
+    freezeDate: Date!
+    paymentMethod: PaymentMethodInput!
+}
+
+type FreezePayload {
+    frozenMembership: FrozenMembership
+    paymentUrl: String
+    error: GlobalError
+    errorMessage: String
+}
+
+type UnfreezePayload {
+    success: Boolean
+    error: GlobalError
+    errorMessage: String
+}

@@ -1,0 +1,127 @@
+type MembershipPlan {
+	id: 										ID!
+	name: 									String!
+	description: 						String
+	color:									String
+	status:                 MembershipPlanStatus
+	trial:                  Boolean
+	visible:                Boolean
+	gender:           			String
+	minAge:           			Int
+	maxAge:           			Int
+	groupId:  							String
+	gracePeriodCancellation:Int
+	gracePeriodChange:      Int
+	gracePeriodTransfer:    Int
+	gracePeriodRelocation:  Int
+	gracePeriodEarlyRenewal:Int
+	isChampion:             Boolean
+	championType:           ChampionType
+	champAppId:             String
+	customGymIds:      			[String]
+	createdAt:              Datetime
+	updatedAt:              Datetime
+
+	#Relations
+	group:    							MembershipPlanGroup
+	paymentPlan:            PaymentPlan
+	createdBy:          		Admin
+	lastUpdatedBy:          Admin
+	customGyms:          		[Gym]
+}
+
+extend type Query {
+	membershipPlan(id: ID!): MembershipPlanPayload! @requireAuth @requirePermissions(permissions: ["membership_plan:view"])
+	membershipPlans(paging: PaginatorInput, params: MembershipPlanFilter!): MembershipPlansPayload @requireAuth @requirePermissions(permissions: ["membership_plan:view"])
+}
+
+extend type Mutation {
+	saveMembershipPlan(input: SaveMembershipPlanInput!): SaveMembershipPlanPayload @requireAuth @requirePermissions(permissions: ["membership_plan:upsert"])
+}
+
+input SaveMembershipPlanInput {
+	id: ID
+	name: String!
+	groupId: String!
+	description: String
+	trial: Boolean
+	visible: Boolean
+	gender: String
+	minAge: Int
+	maxAge: Int
+	gracePeriodCancellation: Int
+	gracePeriodChange: Int
+	gracePeriodTransfer: Int
+	gracePeriodRelocation: Int
+	gracePeriodEarlyRenewal: Int
+	isChampion: Boolean
+	championType: ChampionType
+	customGymIds: [String]
+}
+
+enum GlobalError {
+	EXCEPTION
+	NOT_ALLOWED
+	RECORD_NOT_FOUND
+	INVALID_FIELD_FORMAT
+	INTERNAL_SERVER_ERROR
+	GYM_NOT_FOUND
+	BRAND_NOT_FOUND
+	ALREADY_DELETED
+	REQUIRED_FIELDS_MISSING
+	PAYMENT_ERROR
+}
+
+type MembershipPlanPayload {
+	data: MembershipPlan
+	errors: [GlobalError]
+	status: Boolean
+	errorMessage: String
+}
+
+type MembershipPlansPayload {
+	list: [MembershipPlan]
+	paging: PaginatorOutputUpdated
+	error: GlobalError
+	errors: [GlobalError]
+	errorMessage: String
+}
+
+type SaveMembershipPlanPayload {
+	data: MembershipPlan
+	errorMessage: String
+	status: Boolean
+	errors: [GlobalError!]
+}
+
+type DeleteMembershipPlanPayload {
+	status: Boolean
+	error: CustomerError
+	errors: [CustomerError!]
+	errorMessage: String
+}
+
+input MembershipPlanFilter {
+	brandId: ID!
+	status: String
+	searchText: String
+}
+
+enum MembershipPlanStatus {
+	ACTIVE
+	HIDDEN
+	REMOVED
+}
+
+enum ChampionType {
+	UNIVERSAL
+	DOMESTIC
+	CUSTOM
+}
+
+enum PaymentPlanInterval {
+	DAY
+	WEEK
+	MONTH
+	YEAR
+}

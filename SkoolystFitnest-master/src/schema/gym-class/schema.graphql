@@ -1,0 +1,416 @@
+type GymClass {
+    id: ID!
+    name: String!
+    description: String
+    gymClassCategoryId: ID!
+    brandId: ID
+    images: [String!]
+    status: GlobalStatusType
+    age: Age
+    classType: GymClassType
+    onlineLink: String
+    equipment: String
+    equipmentLink: String
+    externalId: String
+    createdAt: Datetime!
+    updatedAt: Datetime!
+    # Relations
+    brand: Brand
+    gymClassCategory: GymClassCategory
+    createdBy: Admin!
+    lastUpdatedBy: Admin
+}
+
+type Age {
+    from: Int!
+    to: Int!
+}
+
+enum GymClassType {
+    ONSITE
+    ONLINE
+    ANY
+}
+
+type GymClassesPayload {
+    list: [GymClass!]
+    paging: PaginatorOutputUpdated
+}
+
+type GymClassesListing {
+    id: ID!
+    name: String!
+    weekDay: String!
+    date: String!
+    openTime: LocalTime!
+    closeTime: LocalTime
+    startTime: LocalTime
+    endTime: LocalTime
+    scheduleGroupId: ID!
+    scheduleId: ID!
+    duration: Float!
+    age: Age
+    instructors: [Instructor]
+    instructorFirstName: String
+    instructorLastName: String
+    categoryName: String
+    description: String
+    gymClassCategoryIds: [ID!]
+    instructorIds: [ID!]
+    instructorNames: String
+    countryId: ID
+    images: [String]
+    gender: GlobalGenderType
+    startDate: String!
+    endDate: String
+    estimatedCaloriesBurnt: String
+    difficultyLevel: DifficultyLevel
+    status: GymClassStatus
+    scheduleGroupStatus: GlobalStatusType
+    dropInClientPrice: CurrencyValue
+    gymMemberClientPrice: CurrencyValue
+    currencyCode: String
+    vat: CurrencyValue
+    gymStudioId: ID
+    soldOut: Boolean
+    gymId: ID!
+    gymName: String
+    brandName: String
+    gymClassMembershipPrices: [ClassMembershipPrices]
+    spotsCapacity: Int
+    spotsAllotted: Int
+    isPrivate: Boolean!
+    isMember: Boolean
+    isAttended: Boolean
+    isAttendable: Boolean
+    isPurchased: Boolean
+    isCancellable: Boolean
+    isExpired: Boolean
+    equipment: String
+    equipmentLink: String
+    qrCode: String
+}
+
+type ClassMembershipPrices {
+    membershipPlanIds: [String!]
+    price: CurrencyValue!
+}
+
+type BookedGymClassesListing {
+    id: ID!
+    name: String!
+    weekDay: String!
+    date: String!
+    openTime: LocalTime!
+    scheduleGroupId: ID!
+    scheduleId: ID!
+    duration: Float!
+    age: Age
+    instructors: [Instructor]
+    categoryName: String
+    description: String
+    gymClassCategoryIds: [ID!]
+    instructorIds: [ID!]
+    instructorNames: String
+    defaultInstructorNames: String
+    instructorFirstName: String
+    instructorLastName: String
+    countryId: ID
+    images: [String]
+    gender: GlobalGenderType
+    startDate: Date!
+    endDate: Date
+    estimatedCaloriesBurnt: String
+    difficultyLevel: DifficultyLevel
+    distance: Float
+    distanceInKm: Float
+    gymLongitude: Float
+    gymLatitude: Float
+    status: GlobalStatusType
+    scheduleGroupStatus: GlobalStatusType
+    dropInClientPrice: CurrencyValue
+    gymMemberClientPrice: CurrencyValue
+    currencyCode: String
+    vat: CurrencyValue
+    gymStudioId: ID
+    soldOut: Boolean
+    gymId: ID!
+    gymName: String
+    brandName: String
+    gymClassMembershipPrices: [ClassMembershipPrices]
+    #recentMemberPhotos: [GymClassRecentMemberPhotos!]
+    spots: Int
+    spotsAllotted: Int
+    membership: Boolean
+    membershipName: String
+    customer: Customer
+    isPrivate: Boolean!
+    isMember: Boolean
+    qrCode: String
+    isAttended: Boolean
+    isAttendable: Boolean
+    isPurchased: Boolean
+    isCancellable: Boolean
+    isExpired: Boolean
+    equipment: String
+    equipmentLink: String
+}
+
+type GymClassesListingPayload {
+    list: [GymClassesListing]
+}
+
+type GymClassesScheduledPayload {
+    list: [GymClassesListing!]
+    paging: PaginatorOutputUpdated
+}
+
+type BookedGymClassesPayload {
+    list: [BookedGymClassesListing!]
+    paging: PaginatorOutputUpdated
+}
+
+type GymClassListMobile {
+    id: ID!
+    categoryName: String
+    name: String!
+    description: String
+    instructorIds: [ID!]
+    code: ID
+    countryId: ID!
+    countryName: String!
+    customerId: ID
+    images: [String!]
+    startDate: Date!
+    endDate: Date
+    date: Date!
+    estimatedCaloriesBurnt: String
+    difficultyLevel: DifficultyLevel!
+    status: GlobalStatusType
+    dropInClientPrice: CurrencyValue!
+    gymMemberClientPrice: CurrencyValue!
+    currencyCode: String!
+    vat: CurrencyValue!
+    isMember: Boolean!
+    spots: Int!
+    spotsAlotted: Int!
+    gymStudioId: ID
+    soldOut: Boolean!
+    scheduleGroupId: ID
+    scheduleId: ID
+    gymId: ID!
+    gymName: String
+    brandName: String
+    distance: Float
+    distanceInKm: Float
+    gymLongitude: Float
+    gymLatitude: Float
+    gymPhone: String
+    isOpen: Boolean!
+    startTime: LocalTime
+    endTime: LocalTime
+    duration: Float!
+    notes: String
+    membership: Boolean
+    membershipName: String
+    """
+    default will be set as false, but if customer sends the token
+    we will check if each class if its favourite or not...
+    """
+    instructorNames: String
+    defaultInstructorNames: String
+    openTime: LocalTime!
+    isPrivate: Boolean!
+    isAttended: Boolean!
+    isAttendable: Boolean!
+    isPurchased: Boolean!
+    isCancellable: Boolean!
+    """
+    isAlreadyRatad
+    """
+    isExpired: Boolean!
+    qrCode: String
+}
+
+input GymClassesListingFilter {
+    gymClassCategoryId: ID
+    gymId: ID
+    instructorIds: [ID!]
+    toDate: Date!
+    fromDate: Date!
+}
+
+input GymClassDetailFilters {
+    location: GISLocationInput
+    timeZoneIdentifier: String
+    forDate: Date!
+}
+
+input GymClassesScheduledFromAdminPlatformInput {
+    location: GISLocationInput
+    timeZoneIdentifier: String
+    categoryId: ID
+    customerId: ID!
+    gymId: ID!
+    forDate: Date!
+}
+
+input GymClassesScheduledInput {
+    location: GISLocationInput
+    timeZoneIdentifier: String
+    categoryId: ID
+    instructorId: ID
+    gymId: ID!
+    forDate: Date!
+}
+
+input AllBookedPTClassSessionsParams {
+    customerId: ID
+    instructorId: ID
+    instructorIds: [ID!]
+    startDate: Date
+    endDate: Date
+    date: Date
+    openTime: LocalTime
+    scheduleId: ID
+    scheduleGroupId: ID
+    gymId: ID
+    isAttended: Boolean
+}
+
+######################################################################################################
+## Queries..
+######################################################################################################
+
+extend type Query {
+    gymClass(id: ID!): GymClassPayload! @requireAuth @requirePermissions(permissions: ["class:view"])
+    gymClasses(paging: PaginatorInput, params: GymClassesFilter): GymClassesPayload! @requireAuth @requirePermissions(permissions: ["class:view"])
+    gymClassesListing(params: GymClassesListingFilter): GymClassesListingPayload! @requireAuth @requirePermissions(permissions: ["class:view"])
+    allBookedPTClassSessions(paging: PaginatorInput, params: AllBookedPTClassSessions!): BookedGymClassesPayload! @requireAuth @requirePermissions(permissions: ["class:view"])
+}
+
+input AllBookedPTClassSessions {
+    customerId: ID
+    instructorId: ID
+    instructorIds: [ID!]
+    startDate: Date
+    endDate: Date
+    date: Date
+    openTime: LocalTime
+    scheduleId: ID
+    scheduleGroupId: ID
+    gymId: ID
+    isAttended: Boolean
+}
+
+######################################################################################################
+## Mutations
+######################################################################################################
+
+extend type Mutation {
+    saveGymClass(input: SaveGymClassInput!): SaveGymClassPayload @requireAuth @requirePermissions(permissions: ["class:upsert"])
+}
+
+type SaveGymClassPayload {
+    data: Brand
+    errors: BrandError
+    status: Boolean
+    errorMessage: String
+}
+
+type GymClassPayload {
+    data: GymClass
+    errors: [GymClassError]
+    status: Boolean
+    errorMessage: String
+}
+
+input SaveGymClassInput {
+    id: ID
+    name: String!
+    description: String
+    gymClassCategoryId: ID!
+    brandId: ID!
+    images: [String!]
+    status: GlobalStatusType
+    age: AgeInput
+    classType: GymClassType
+    onlineLink: String
+    equipment: String
+    equipmentLink: String
+    externalId: String
+}
+
+type DeleteAGymClassPayload {
+    success: Boolean
+    error: GymClassError
+    errorMessage: String
+}
+
+input GymClassesFilter {
+    classType: GymClassType
+    gymStudioId: ID
+    gymClassCategoryId: ID
+    gymId: ID
+    gymIds: [ID!]
+    instructorId: ID
+    instructorIds: [ID!]
+    difficultyLevel: DifficultyLevel
+    gender: GlobalGenderType
+    age: Int
+    status: GlobalStatusType
+    brandId: ID
+    searchText: String
+    toDate: Date
+    fromDate: Date
+    countryId: ID
+    available: Boolean
+    dateRange: DateRange
+    shortDateRange: Boolean
+}
+
+input AgeInput {
+    from: Int!
+    to: Int!
+}
+
+input DateRange {
+    from: Date!
+    to: Date!
+}
+
+######################################################################################################
+## Enums
+###################
+
+enum DifficultyLevel {
+    BEGINNER
+    INTERMEDIATE
+    ADVANCE
+}
+
+enum GymClassError {
+    DUPLICATE_NAME
+    INVALID_ID
+    INVALID_BRAND_ID
+    INVALID_GYM_ID
+    INVALID_INSTRUCTOR_ID
+    INVALID_INSTRUCTOR_AUTH_ID
+    OPEN_TIME_REQUIRED
+    DURATION_REQUIRED
+    INSTRUCTOR_REQUIRED
+    INVALID_DATE_RANGE
+    SCHEDULE_REQUIRED
+    SCHEDULE_ALREADY_EXISTS
+    INVALID_SCHEDULE
+    INVALID_CATEGORY_ID
+    INVALID_CLASS_ID
+    ALREADY_FAVOURITE
+    INVALID_CUSTOMER
+    INVALID_IMAGE_URL
+    INVALID_GYM_CLASS_ID
+    GYM_CLASS_NOT_ACTIVE
+    NOT_ALLOWED
+    SPOTS_ERROR
+    EXCEPTION
+}

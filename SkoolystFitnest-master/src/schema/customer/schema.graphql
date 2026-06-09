@@ -1,0 +1,175 @@
+type Customer {
+    id: ID!
+    firstName: String!
+    middleName: String
+    lastName: String
+    fullName: String
+    gymId: ID!
+    customerCode: String
+    email: String
+    phone: String
+    phoneCode: String
+    phoneNumber: String
+    isEmailVerified: Boolean
+    isPhoneVerified: Boolean
+    gender: GlobalGenderType!
+    membershipStatus: MembershipStatus
+    photo: String
+    imageUrl: String
+    dob: String
+    address: String
+    cityId: ID
+    stateId: ID
+    countryId: ID
+    isParent: Boolean!
+    companyId: ID
+    biometricUserId: String
+    biometricUid: String
+    leadId: ID
+    # Relations
+    gym: Gym
+    country: Country
+    state: GlobalCountryStateCity
+    city: GlobalCountryStateCity
+    linkedCustomers: [Customer!]
+
+}
+extend type Query {
+    customer(id: ID!): CustomerPayload @requireAuth @requirePermissions(permissions: ["customer:view"])
+    customers(paging: PaginatorInput, params: CustomersFilter!): CustomersPayload! @requireAuth @requirePermissions(permissions: ["customer:view"])
+}
+extend type Mutation {
+    convertLeadToCustomer (input: LeadConversionInput!): CustomerPayload @requireAuth @requirePermissions(permissions: ["customer:upsert"])
+    updateCustomer(input: UpdateCustomerInput!): CustomerPayload @requireAuth @requirePermissions(permissions: ["customer:upsert"])
+}
+
+type CustomerPayload {
+    data: Customer
+    errors: [CustomerError]
+    status: Boolean
+    errorMessage: String
+}
+
+input LeadConversionInput {
+    leadId: String
+}
+
+enum CustomerError {
+    INVALID_ID
+    FIELD_REQUIRED
+    INVALID_FIELD_DATA
+    INVALID_CUSTOMER
+    ALREADY_A_MEMBER
+    EMERGENCY_CONTACT_SHOULD_NOT_BE_MORE_THAN_ONE
+    INVALID_TRANSACTION
+    INVALID_ID_CITY
+    INVALID_ID_COUNTRY
+    CONTACT_SHOULD_BE_UNIQUE
+    LINKED_ACCOUNT_PHONE_SHOULD_BE_UNIQUE
+    LINKED_ACCOUNT_EMAIL_SHOULD_BE_UNIQUE
+    CUSTOMER_CREATION_FAILED
+    INTERNAL_SERVER_ERROR
+    INVALID_FIELD_FORMAT
+    INVALID_PHONE_NUMBER_FORMAT
+    REFUSED_ACTION
+    INVALID_COMPANY_ID
+    INVALID_FORMAT
+    INVALID_DOB
+    NOT_ALLOWED
+    NO_CUSTOMERS_FOUND
+    NON_UNIQUE_BATCH_NO
+    INVALID_FILE_EXTENSION
+    FILE_NOT_FOUND
+    EMPTY_FILE_CONTENT
+    GYM_NOT_FOUND
+    GYM_ID_REQUIRED
+    PHONE_NUMBER_REQUIRED
+    HAVE_CHILD
+    ALREADY_PARENT
+}
+
+input CustomersFilter {
+    searchText: String
+    type: LeadType
+    gymId: ID!
+    memberships: [String]
+    #subscriptionStatus: String TODO
+    dateRange: DateRange
+    membershipStatus: MembershipStatus
+    assignedTrainer: ID
+    salesBy: [ID]
+    gender: GlobalGenderType
+    age: LeadAgeInput
+    leadAdded: DateRange
+    memberSince: DateRange
+    memberKPIs: MemberKPIs
+    isParent: Boolean,
+    isKpis: Boolean
+}
+
+enum MembershipStatus {
+    MEMBER
+    EXPIRED
+    EXPIRING_SOON
+    FUTURE_MEMBER
+    CANCELLED
+    FROZEN
+    PENDING_PAYMENT
+    PENDING_SUBSCRIPTION_RETRY
+    PENDING_SUBSCRIPTION_FAILED
+}
+
+enum MemberKPIs {
+    ALL_MEMBERS_OF_ALL_TIMES
+    ACTIVE_MEMBERS
+    ACTIVE_CHAMPION_MEMBERS
+    NEW_MEMBERS_FOR_THIS_MONTH
+    RENEWED_MEMBERS_FOR_THIS_MONTH
+    MEMBERS_EXPIRING_THIS_MONTH
+    BIRTHDAY_TODAY
+    SOLD_MEMBERS_TODAY
+    APPOINTMENTS_BOOKED_THIS_MONTH
+    FROZEN_MEMBERS
+    RECURRING_MEMBERS
+    PENDING_PAYMENT
+    # RECURRING_MEMBERS_OVERDUE
+    # PT_CONTRACT_ACTIVE_MEMBERS
+    # CLASS_SUBSCRIBERS
+    # PT_SESSIONS_BOOKED
+    # SOLD_PT_CONTRACTS_TODAY
+}
+
+input DateRange {
+    startDate: Date
+    endDate: Date
+}
+
+input LeadAgeInput {
+    from: Int!
+    to: Int!
+}
+
+type CustomersPayload {
+    list: [Customer]
+    paging: PaginatorOutputUpdated
+}
+
+input UpdateCustomerInput {
+    id: ID!
+    firstName: String!
+    middleName: String
+    lastName: String
+    email: String
+    phoneCode: String
+    phoneNumber: String
+    gender: GlobalGenderType
+    photo: String
+    dob: Date
+    address: String
+    linkedCustomers: [SaveLinkedAccountWithLeadInput]
+    cityId: ID
+    stateId: ID
+    countryId: ID
+    companyId: ID
+    biometricUserId: String
+}

@@ -1,0 +1,85 @@
+"""
+Admins to manage brand, branches, admin platform..
+"""
+type Admin {
+    id: ID!
+    firstName: String!
+    lastName: String
+    fullName: String!
+    email: String!
+    adminType: AdminType!
+    roleId: ID!
+    gymId: ID
+    brandId: ID
+    phone: String
+    phoneCode: String
+    phoneNumber: String
+    photo: String
+    gender: GlobalGenderType
+    authId: String!
+    status: GlobalStatusType!
+    instructorId: ID
+    biometricUserId: ID
+    createdBy: Admin
+    lastUpdatedBy: Admin
+    createdAt: Datetime!
+    updatedAt: Datetime!
+    brands: [Brand!]
+    gyms: [Gym!]
+    roles: [Role!]
+    permissions: [String!]
+    permissionsOld: [String!]
+    isSysAdmin: Boolean
+}
+
+enum AdminType {
+    BRAND
+    BRANCH
+}
+
+#------------------------
+# Schema query
+#------------------------
+extend type Query {
+    admin(id: ID!): AdminPayload @requireAuth @requirePermissions(permissions: ["admin:view"])
+    admins(paging: PaginatorInput!, params: AdminsFilter): AdminsPayload! @requireAuth @requirePermissions(permissions: ["admin:view"])
+    adminByEmail(email: String!): Admin @requireAuth @requirePermissions(permissions: ["admin:view"])
+}
+
+extend type Mutation {
+    saveAdmin(input: SaveAdminInput!): AdminPayload
+}
+
+type AdminPayload {
+    data: Admin
+    errors: [GlobalError]
+    status: Boolean!
+    errorMessage: String
+}
+
+type AdminsPayload {
+    list: [Admin!]
+    paging: PaginatorOutputUpdated
+}
+
+input SaveAdminInput {
+    id: ID
+    firstName: String!
+    lastName: String
+    email: String!
+    phoneCode: String!
+    phoneNumber: String!
+    gender: GlobalGenderType!
+    roleId: ID!
+    gymId: ID
+    brandId: ID
+    biometricUserId: String
+    status: GlobalStatusType!
+}
+
+input AdminsFilter {
+    searchText: String
+    status: GlobalStatusType
+    roleId: ID
+    gymId: ID
+}

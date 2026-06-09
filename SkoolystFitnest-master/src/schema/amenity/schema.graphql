@@ -1,0 +1,50 @@
+######################################################################################################
+## Queries
+######################################################################################################
+
+extend type Query {
+  amenities(filter: AmenityFilter): [Amenity!] @requireAuth
+  gymAmenities(gymId: ID!): [Amenity!]
+}
+
+type Amenity {
+  id: ID!
+  name: String!
+  icon: String
+  status: GlobalStatusType!
+  isNotIncludeToPrice: Boolean
+}
+
+input AmenityFilter {
+  status: GlobalStatusType
+}
+
+######################################################################################################
+## Mutations
+######################################################################################################
+
+extend type Mutation {
+  amenityUpsert(input: AmenityInput!): SaveAmenityPayload
+    @requireAuth
+    @requirePermissions(permissions: ["amenity:upsert"])
+}
+
+input AmenityInput {
+  id: ID
+  name: String!
+  icon: String
+  status: GlobalStatusType!
+  isNotIncludeToPrice: Boolean
+}
+
+type SaveAmenityPayload {
+  amenity: Amenity
+  error: AmenityError
+  errors: [AmenityError!]
+  errorMessage: String
+}
+
+enum AmenityError {
+  DUPLICATE_NAME
+  INVALID_ID
+}

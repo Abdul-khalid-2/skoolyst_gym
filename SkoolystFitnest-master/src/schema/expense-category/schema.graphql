@@ -1,0 +1,17 @@
+type ExpenseCategory {
+    id: ID!
+    name: String!
+    parentId: ID
+    status: GlobalStatusType!
+}
+
+#------------------------
+# Query
+#------------------------
+extend type Query {
+    expenseCategories: ExpenseCategoriesPayload! @requireAuth
+}
+
+type ExpenseCategoriesPayload {
+    list: [ExpenseCategory]
+}

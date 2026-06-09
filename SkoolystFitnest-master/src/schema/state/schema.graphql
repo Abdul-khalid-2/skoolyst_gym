@@ -1,0 +1,10 @@
+type State {
+	id: ID!
+	name: String!
+	countryId: String!
+	iso2: String!
+	countryCode: String!
+	fipsCode: String
+	latitude: Float
+	longitude: Float
+}

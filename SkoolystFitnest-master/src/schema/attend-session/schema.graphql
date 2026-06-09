@@ -1,0 +1,36 @@
+type AttendSession {
+  id: ID!
+}
+
+extend type Mutation {
+  attendSessionByQrCode(input: AttendSessionInput!): AttendSessionPayload @requireAuth
+  attendPTSessionFromAdmin(bookingId: ID!): AttendSessionPayload @requireAuth
+  removePTSessionAttendance(bookingId: ID!): AttendSessionPayload @requireAuth
+}
+
+input AttendSessionInput {
+  customerPrivateCoachSessionId: ID
+  customerId: ID
+  code: String!
+}
+
+type AttendSessionPayload {
+	status: Boolean
+  error: AttendSessionError
+  errors: [AttendSessionError!]
+  errorMessage: String
+}
+
+enum AttendSessionError {
+  ALREADY_ATTENDED
+  INVALID_SESSION_ID
+  INVALID_CUSTOMER
+  EXPIRED
+  INVALID_CLASS_DATETIME
+}
+
+enum PTSessionAttendStatus {
+  BOOKED
+  ATTENDED
+  MISSED
+}

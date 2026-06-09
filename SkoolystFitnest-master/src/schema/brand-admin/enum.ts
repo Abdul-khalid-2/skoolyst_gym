@@ -1,0 +1,5 @@
+export const BrandAdminError = {
+  DUPLICATE_ADMIN: 'DUPLICATE_ADMIN',
+  INVALID_ID: 'INVALID_ID',
+  INVALID_BRAND: 'INVALID_BRAND',
+};

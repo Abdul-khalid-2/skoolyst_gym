@@ -1,0 +1,235 @@
+######################################################################################################
+## Queries..
+######################################################################################################
+
+extend type Query {
+  isEligibleToBookGymClass(params: EligibleToBookGymClassParams!): EligibleToBookGymClassPayload!
+      @requireAuth @requirePermissions(permissions: ["class:purchase"])
+	gymClassBookingInvoice(params: BookingInvoiceParams!): BookingInvoicePayload!
+    @requireAuth @requirePermissions(permissions: ["class:purchase"])
+  getBookedClassQRCode(params: BookedClassQRCodeParams!): BookedClassQRCodePayload!
+    @requireAuth
+  provisionClassBookingBlock: ProvisionClassBookingPayload!
+    @requireAuth
+  provisionClassBookingUnblock: ProvisionClassBookingPayload!
+    @requireAuth
+}
+
+type BookedClassQRCodePayload {
+  qrCode: String!
+}
+
+type ProvisionClassBookingPayload {
+  success: Boolean!
+  error: String
+  errorMessage: String
+}
+
+input EligibleToBookGymClassParams {
+  scheduleGroupId: ID!
+  scheduleId: ID!
+  gymId: ID!
+  customerId: ID!
+  forDate: Date
+  bookedTime: LocalTime
+}
+
+input BookingInvoiceParams {
+  scheduleGroupId: ID!
+  scheduleId: ID!
+  gymId: ID!
+  customerId: ID!
+  forDate: Date
+	bookedTime: String
+  tillDate: Date
+}
+
+input BookedClassQRCodeParams {
+  scheduleId: ID!
+  bookedFor: Date!
+  bookedTime: LocalTime!
+}
+
+type EligibleToBookGymClassPayload {
+  success: Boolean!
+  error: String
+  errorMessage: String
+  data: CustomerData
+}
+
+type CustomerData {
+  customerGender: String
+  customerDob: String
+  customerYears: Int
+  classGender: String
+  classAgeFrom: String
+  classAgeTo: String
+}
+
+type BookingInvoicePayload {
+  data: BookingInvoice!
+  success: Boolean!
+  noOfClasses: Int
+  bookable: Boolean
+  error: OrderGymClassError
+  errorMessage: String
+}
+
+type BookingInvoice {
+  subTotal: CurrencyValue!
+  total: CurrencyValue!
+  unitPrice: CurrencyValue!
+  vat: CurrencyValue!
+  vatAmount: CurrencyValue!
+  currencyCode: String
+  member: Boolean
+}
+
+######################################################################################################
+## Mutations
+######################################################################################################
+
+extend type Mutation {
+  buyAGymClass(input: BuyAGymClassInput!): BuyAGymClassPayload @requireAuth
+  buyAGymClassFromAdminPlatform(input: BuyAGymClassFromAdminPlatformInput!): BuyAGymClassPayload
+  @requireAuth
+  @requirePermissions(permissions: ["class:purchase"])
+	bookFromMembershipAGymClass(input: BookAGymClassInput!): BookAGymClassPayload @requireAuth
+  bookFromMembershipAGymClassFromAdminPlatform(
+    input: BookFromMembershipAGymClassFromAdminPlatformInput!
+  ): BookAGymClassPayload @requireAuth @requirePermissions(permissions: ["class:purchase"])
+  cancelAGymClass(input: CancelAGymClassInput!): CancelAGymClassPayload @requireAuth
+  cancelAGymClassFromAdmin(input: CancelAGymClassInput!): CancelAGymClassPayload
+    @requireAuth
+    @requirePermissions(permissions: ["customerGymClass:cancel"])
+}
+
+type CancelAGymClassPayload {
+  success: Boolean
+  error: OrderGymClassError
+  errors: [OrderGymClassError!]
+  errorMessage: String
+}
+
+input BuyAGymClassFromAdminPlatformInput {
+  customerId: ID!
+  scheduleGroupId: ID!
+  scheduleId: ID!
+  gymStudioId: ID
+  bookedFor: Date!
+  bookedTill: Date
+  externalId: String
+  bookedTime: LocalTime!
+  paymentMethod: PaymentMethodInput
+  cocCardId: ID "card over counter id"
+  notes: String
+  salesBy: ID
+}
+
+input BuyAGymClassInput {
+  scheduleGroupId: ID!
+  scheduleId: ID!
+  gymStudioId: ID!
+  bookedFor: Date!
+  bookedTime: LocalTime!
+  paymentMethod: PaymentMethodInput
+  cocCardId: ID "card over counter id"
+  notes: String
+}
+
+type OrderGymClass {
+  id: ID!
+  name: String
+  shortCode: String!
+  scheduleId: ID!
+  scheduleGroupId: ID!
+  customerId: ID!
+  instructorId: ID
+  countryId: ID
+  amount: CurrencyValue!
+  status: GymClassStatus!
+  paymentStatus: PaymentStatus!
+  qrCode: String
+  startDate: Date
+  endDate: Date
+  createdAt: Datetime!
+  updatedAt: Datetime!
+}
+
+type BuyAGymClassPayload {
+  orderGymClass: OrderGymClass
+	status: Boolean
+  paymentUrl: String
+  error: OrderGymClassError
+  errors: [OrderGymClassError!]
+  errorMessage: String
+}
+
+input CancelAGymClassInput {
+  scheduleGroupId: ID!
+  scheduleId: ID!
+  bookedFor: Date!
+  bookedTime: LocalTime!
+  customerId: ID
+}
+
+type BookAGymClassPayload {
+  orderGymClass: OrderGymClass
+  paymentUrl: String
+  error: OrderGymClassError
+  errors: [OrderGymClassError!]
+  errorMessage: String
+}
+
+input BookAGymClassInput {
+  scheduleGroupId: ID!
+  scheduleId: ID!
+  gymStudioId: ID!
+  bookedFor: Date!
+  bookedTime: LocalTime!
+  paymentMethod: PaymentMethodInput
+  cocCardId: ID "card over counter id"
+  notes: String
+}
+
+input BookFromMembershipAGymClassFromAdminPlatformInput {
+  customerId: ID!
+  scheduleGroupId: ID!
+  scheduleId: ID!
+  gymStudioId: ID!
+  bookedFor: Date!
+  bookedTill: Date
+  bookedTime: LocalTime!
+  paymentMethod: PaymentMethodInput
+  cocCardId: ID "card over counter id"
+  notes: String
+  salesBy: ID!
+}
+
+
+enum OrderGymClassError {
+  INVALID_GYM_CLASS_ID
+  INVALID_GYM_STUDIO_ID
+  GYM_CLASS_NOT_ACTIVE
+  SLOT_NOT_AVAILABLE
+  ALREADY_BOOKED
+  INVALID_PAYMENT_METHOD
+  PAYMENT_PROVIDER_ERROR
+  NOT_AUTHORIZED
+  NOT_EXISTS
+  INVALID_MEMBERSHIP_PLAN_ID
+  CLASS_NOT_ALLOWED
+  NOT_A_MEMBER
+  EXPIRED
+  EXCEPTION
+  TRANSACTIONAL_EXCEPTION
+  PAYMENT_EXCEPTION
+}
+
+enum GymClassStatus {
+  ACTIVE
+  INACTIVE
+  CANCELED
+  FAILED
+  DONE
+}

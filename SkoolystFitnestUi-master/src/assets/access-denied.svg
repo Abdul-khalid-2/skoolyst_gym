@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="360" viewBox="0 0 520 360" role="img" aria-labelledby="title">
+  <title id="title">Access Denied</title>
+  <rect width="520" height="360" rx="28" fill="#f8fafc"/>
+  <circle cx="260" cy="150" r="86" fill="#fee2e2"/>
+  <circle cx="260" cy="150" r="58" fill="none" stroke="#ef4444" stroke-width="16"/>
+  <path d="M220 110l80 80" stroke="#ef4444" stroke-width="16" stroke-linecap="round"/>
+  <text x="260" y="285" text-anchor="middle" fill="#111827" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700">Access Denied</text>
+</svg>

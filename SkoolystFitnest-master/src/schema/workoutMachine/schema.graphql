@@ -1,0 +1,36 @@
+extend type Query {
+    workoutMachines(filter: WorkoutMachineFilter): [WorkoutMachine] @requireAuth
+}
+
+type WorkoutMachine {
+    id: ID!
+    name: String!
+    icon: String
+    status: GlobalStatusType!
+}
+
+input WorkoutMachineFilter {
+    status: GlobalStatusType
+}
+
+extend type Mutation {
+    workoutMachineUpsert(input: WorkoutMachineInput!): SaveWorkoutMachinePayload 
+        @requireAuth 
+        @requirePermissions(permissions: ["workoutmachine:upsert"])
+}
+
+input WorkoutMachineInput {
+    id: ID
+    name: String!
+    icon: String
+    status: GlobalStatusType!
+}
+
+type SaveWorkoutMachinePayload {
+    workoutMachine: WorkoutMachine
+    errors: [WorkoutMachineError]
+}
+
+enum WorkoutMachineError {
+    DUPLICATE_NAME
+}

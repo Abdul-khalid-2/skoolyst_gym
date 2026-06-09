@@ -1,0 +1,54 @@
+type SubscriptionPayment {
+    id: ID!
+    brandId: ID!
+    subscriptionPaymentPlanId: ID!
+    amount: Float
+    currencySymbol: String
+    transactionId: String
+    paymentScheme: OrderPaymentScheme
+    pgResponse: String
+    paymentStatus: PaymentStatus!
+    createdAt: Datetime!
+    updatedAt: Datetime!
+
+    #Relations
+    brand: Brand
+    subscriptionPaymentPlan: SubscriptionPaymentPlan
+}
+
+extend type Query {
+    subscriptionPayments(paging: PaginatorInput!, params: SubscriptionPaymentFilter): SubscriptionPaymentPayload! @requireAuth @requirePermissions(permissions: ["subscription:payment"])
+}
+
+extend type Mutation {
+    updatePaymentStatus(input: UpdateSubscriptionPaymentInput!): UpdateSubscriptionPaymentPayload @requireAuth @requirePermissions(permissions: ["subscription:payment"])
+}
+
+input SubscriptionPaymentFilter {
+    brandId: String
+    paymentStatus: PaymentStatus
+}
+
+input UpdateSubscriptionPaymentInput {
+    id: ID!
+    paymentStatus: PaymentStatus!
+}
+
+enum SubscriptionPaymentError {
+    NOT_FOUND
+    NOT_ALLOWED
+    INVALID_STATUS
+}
+
+type SubscriptionPaymentPayload {
+    list: [SubscriptionPayment!]
+    paging: PaginatorOutputUpdated
+}
+
+type UpdateSubscriptionPaymentPayload {
+    data: SubscriptionPayment
+    errors: [SubscriptionPaymentError]
+    status: Boolean
+    errorMessage: String
+}
+

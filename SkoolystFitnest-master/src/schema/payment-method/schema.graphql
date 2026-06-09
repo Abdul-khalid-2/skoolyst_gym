@@ -1,0 +1,68 @@
+#type PaymentMethod {
+#  id: ID!
+#  orderType: OrderType!
+#  type: String
+#  provider: String
+#  paymentMethod: FormatterPaymentMethod
+#}
+
+type PaymentMethod {
+  paymentScheme: OrderPaymentScheme!
+  name: String
+  imageUrl: String
+  subText: String
+  sourceId: String
+}
+
+input PaymentMethodInput {
+  paymentScheme: OrderPaymentScheme!
+  name: String!
+  imageUrl: String
+  subText: String
+  sourceId: String
+}
+
+###
+# PaymentScheme Depricated use OrderPaymentScheme in  this service
+###
+enum PaymentScheme {
+  KNET
+  STC_PAY
+  MADA
+  AMEX
+  CARD
+  ADD_CARD
+  SAVED_CARD
+  APPLE_PAY
+  GOOGLE_PAY
+  LAUNCH # TODO: This is only for launch because there won't be payment at launch, after launch remove this
+	ONLINE_TRANSFER
+}
+
+enum OrderPaymentScheme {
+  KNET
+  STC_PAY
+  MADA
+  AMEX
+  CARD
+  ADD_CARD
+  SAVED_CARD
+  APPLE_PAY
+  GOOGLE_PAY
+  LAUNCH # TODO: This is only for launch because there won't be payment at launch, after launch remove this
+  CASH
+  FREE_TRIAL
+  CARD_OVER_COUNTER
+	ONLINE_TRANSFER
+}
+
+#type FormatterPaymentMethod {
+#  referenceId: String
+#}
+
+extend type Query {
+  getPaymentMethods(countryCode: String!): [PaymentMethod] @requireAuth
+  getPaymentMethodsFromAdmin(countryCode: String!, customerId: ID!, gymId: ID!): [PaymentMethod!]
+    @requireAuth
+    @requirePermissions(permissions: ["getPaymentMethodsFromAdmin:view"])
+}

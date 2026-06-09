@@ -1,0 +1,18 @@
+"""
+Pos order items
+"""
+type PosOrderItem {
+    id: ID!
+    name: String
+    posOrderId: ID!
+    posProductId: ID!
+    customerId: ID
+    amount: CurrencyValue!
+    quantity: Int!
+    status: String!
+    vatAdjusted: Boolean!
+    createdAt: Datetime!
+    updatedAt: Datetime!
+
+    posProduct: PosProduct!
+}

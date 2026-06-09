@@ -1,0 +1,110 @@
+######################################################################################################
+## Queries
+######################################################################################################
+
+extend type Query {
+    posProduct(id: ID!): PosProduct @requireAuth @requirePermissions(permissions: ["pos_product:view"])
+    posProducts(paging: PaginatorInput!, params: PosProductFilter): PosProductPayload!
+    @requirePermissions(permissions: ["pos_product:view"])
+}
+
+type PosProduct {
+    id: ID!
+    name: String!
+    description: String
+    images: [String!]
+    gymId: ID!
+    posCategoryId: ID!
+    quantity: Int!
+    price: CurrencyValue!
+    sku: String!
+    status: PosStatus!
+    vatAdjusted: Boolean!
+    createdAt: Datetime!
+    updatedAt: Datetime!
+    posCategory: PosCategory!
+}
+
+type PosProductPayload {
+    list: [PosProduct!]
+    paging: PaginatorOutputUpdated
+}
+
+input PosProductFilter {
+    searchText: String
+    status: PosStatus
+    gymId: ID
+    posCategoryId: ID
+    sortBy: PosSortByInput
+}
+
+input PosSortByInput {
+    orderBy: PosProductSortByEnum!
+    ascOrDesc: ascOrDesc!
+}
+
+######################################################################################################
+## Mutations
+######################################################################################################
+
+extend type Mutation {
+    savePosProduct(input: SavePosProductInput!): SavePosProductPayload
+    @requireAuth
+    @requirePermissions(permissions: ["pos_product:upsert"])
+    deletePosProduct(id: ID!): SavePosProductPayload @requireAuth @requirePermissions(permissions: ["pos_product:delete"])
+    updateProductInventory(input: UpdateProductInventoryInput!): SavePosProductPayload
+    @requireAuth
+    @requirePermissions(permissions: ["pos_product:upsert"])
+}
+
+input SavePosProductInput {
+    id: ID
+    name: String!
+    description: String
+    images: [String!]
+    posCategoryId: ID!
+    price: CurrencyValue!
+    sku: String!
+    status: PosStatusInput!
+    vatAdjusted: Boolean!
+}
+
+input UpdateProductInventoryInput {
+    id: ID!
+    quantity: Int!
+}
+
+type SavePosProductPayload {
+    posProduct: PosProduct
+    errorMessage: String
+    error: PosProductError
+    errors: [PosProductError!]
+}
+
+######################################################################################################
+## Enums
+###################
+
+enum PosProductError {
+    DUPLICATE_NAME
+    INVALID_ID
+    INVALID_GYM_ID
+    NOT_ALLOWED
+    ALREADY_DELETED
+    INVALID_BRAND
+    INVALID_CATEGORY
+    DUPLICATE_SKU
+    INTERNAL_ERROR
+    INVALID_QUANTITY
+    NOT_ACTIVE
+}
+
+enum PosProductSortByEnum {
+    name
+    createdAt
+}
+
+enum ascOrDesc {
+  ASC
+  DESC
+}

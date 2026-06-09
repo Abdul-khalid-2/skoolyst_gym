@@ -1,0 +1,72 @@
+"""
+BrandAdmin
+"""
+type BrandAdmin {
+  id: ID!
+  brand: Brand!
+  admin: Admin!
+  createdBy: Admin!
+  lastUpdatedBy: Admin!
+  createdAt: Datetime!
+  updatedAt: Datetime!
+}
+
+extend type Query {
+  brandAdmin(id: ID!): BrandAdmin
+    @requireAuth
+    @requirePermissions(permissions: ["admins:view", "brands:view", "brandadmin:view"])
+
+  brandAdmins(paging: PaginatorInput!, params: BrandAdminsFilter): BrandAdminsPayload!
+    @requireAuth
+    @requirePermissions(permissions: ["admins:view", "brands:view", "brandadmin:view"])
+}
+
+extend type Mutation {
+  saveBrandAdmin(input: SaveBrandAdminInput!): SaveBrandAdminPayload
+    @requireAuth
+    @requirePermissions(permissions: ["developer:all"])
+
+  saveBrandsAdminsTable(brandId: ID!, input: [SaveBrandsAdminsTableInput]): SaveBrandAdminTablePayload
+    @requireAuth
+    @requirePermissions(permissions: ["developer:all"])
+}
+
+type BrandAdminsPayload {
+  list: [BrandAdmin]
+  paging: PaginatorOutput
+}
+
+input BrandAdminsFilter {
+  searchText: String
+  brandId: ID
+  adminId: ID
+}
+
+input SaveBrandAdminInput {
+  id: ID
+  brandId: ID!
+  adminId: ID!
+}
+
+input SaveBrandsAdminsTableInput {
+  adminId: ID!
+}
+
+type SaveBrandAdminPayload {
+  brandAdmin: BrandAdmin
+  error: BrandAdminError
+  errors: [BrandAdminError!]
+}
+
+type SaveBrandAdminTablePayload {
+  # brandsAdmins: [BrandAdmin]
+  updated: Boolean
+  error: BrandAdminError
+  errors: [BrandAdminError!]
+}
+
+enum BrandAdminError {
+  DUPLICATE_ADMIN
+  INVALID_ID
+  INVALID_BRAND
+}

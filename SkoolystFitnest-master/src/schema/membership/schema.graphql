@@ -1,0 +1,178 @@
+type Membership {
+	id: 					ID!
+	name: 					String!
+	status:                 MembershipStatus
+	membershipCode:         String
+	startDate:				Datetime
+	endDate:				Datetime
+	customerId:				ID
+	gymId:					ID
+
+	# Pricing
+	joiningFee:           Float
+	price:		            Float
+	subtotal:             Float
+	total:		            Float
+	discountedAmount:	    Float
+	pendingAmount:		    Float
+	totalTax:		    			Float
+	taxRate:		    			Float
+
+	# Payment plan
+	paymentType:            PaymentType
+	membershipPlanName:     String
+	recursionDuration:      Int
+	recursionPeriod:      	PaymentPlanInterval
+	gracePeriodDays:      	Int
+	chargeOnFirst:      	Boolean
+	giftPeriodFree:      	Boolean
+	paymentPlanId:  			String!
+	membershipPlanId:  		String!
+
+	# Extension
+	isExtendedByAdmin:      Boolean
+	extensionReason: 		String
+	extensionNoPeriod: 		Int
+	extensionPeriodType: 	PaymentPlanInterval
+
+	# Freeze
+	allowFreeze:      		Boolean
+	isFrozenByAdmin: 		Boolean
+	freezePrice: 			Float
+	freezeNoDays: 			Int
+	freezeDate: 			Date
+	freezeTypeName: 		String
+
+	# Champion
+	isChampion:             Boolean
+	championType:           ChampionType
+
+	createdAt:              Datetime
+	updatedAt:              Datetime
+
+	# Relations
+	customer:          		Customer
+	createdBy:          	Admin
+	gym:          				Gym
+	customGyms:          	[Gym]
+	extendedBy:          	[Admin]
+	frozenBy:           	[Admin]
+	#freezeType:         	FreezeType
+	paymentPlan:         		PaymentPlan
+	membershipPlan:         MembershipPlan
+	leadCustomerDuplicate:  LeadCustomerDuplicate
+	#userServicePacks:       [UserServicePack]
+}
+
+extend type Query {
+	memberships(paging: PaginatorInput!, params:MembershipFilter): MembershipPayload! @requireAuth @requirePermissions(permissions: ["membership:list"])
+	customerMemberships(paging: PaginatorInput!, params:CustomerMembershipFilter): MembershipPayload! @requireAuth @requirePermissions(permissions: ["membership:list"])
+}
+
+extend type Mutation {
+	purchaseMembershipByAdmin(input: PurchaseMembershipInput!): PurchaseMembershipPayload @requireAuth @requirePermissions(permissions: ["membership:purchase"])
+	payMembershipPendingAmount(input: PayMembershipPendingAmountInput!): PurchaseMembershipPayload @requireAuth @requirePermissions(permissions: ["membership:purchase"])
+	cancelMembershipByAdmin(input: CancelMembershipInput!): CancelMembershipPayload @requireAuth @requirePermissions(permissions: ["membership:cancel"])
+	renewMembershipByAdmin(input: RenewMembershipInput!): PurchaseMembershipPayload @requireAuth @requirePermissions(permissions: ["membership:purchase"])
+}
+
+input PurchaseMembershipInput {
+	membershipPlanId: String!
+	paymentPlanId: String!
+	startDate: Datetime!
+	endDate: Datetime
+	customerId: ID!
+	paymentMethod: PaymentMethodInput!
+	servicePacks: [MembershipServicePack]
+	paid: Boolean
+	includeJoiningFee: Boolean
+	adminId: ID
+	discountId: ID
+	amount: Float
+	customAmount: Float
+	cocCardId: ID
+}
+
+input MembershipServicePack {
+	serviceId: ID!
+	instructorId: ID!
+}
+
+input RenewMembershipInput {
+	membershipId: ID!
+	paymentMethod: PaymentMethodInput!
+	cocCardId: ID
+	servicePacks: [MembershipServicePack]
+	customAmount: Float
+	endDate: Datetime
+}
+
+input PayMembershipPendingAmountInput {
+	membershipId: ID!
+	paymentMethod: PaymentMethodInput!
+	cocCardId: ID
+	amount: Float
+	payRemaining: Boolean
+}
+
+input CancelMembershipInput {
+	membershipId: ID!
+	refundType: RefundType!
+	refundAmount: Float
+	note: String
+}
+
+input MembershipFilter {
+	gymId: String!
+	customerId: String
+	status: MembershipStatus
+	endingInDays: Int
+	endedSinceDays: Int
+}
+
+input CustomerMembershipFilter {
+	gymId: String!
+	customerId: String!
+}
+
+type MembershipPayload {
+	list: [Membership!]
+	paging: PaginatorOutputUpdated
+}
+
+type PurchaseMembershipPayload {
+	membership: Membership
+	paymentUrl: String
+	status: Boolean
+	error: GlobalError
+	errors: [GlobalError]
+	errorMessage: String
+}
+
+type CancelMembershipPayload {
+	status: Boolean
+	refundAmount: Float
+	currency: String
+	error: GlobalError
+	errors: [GlobalError]
+	errorMessage: String
+}
+
+enum MembershipStatus {
+	PENDING_PAYMENT
+	ACTIVE
+	ENDED
+	CANCELLED
+	FROZEN
+	TERMINATED
+	INACTIVE
+	UPCOMING
+	TRANSFERRED
+	RELOCATED
+}
+
+enum RefundType {
+	NO_REFUND
+	FULL_REFUND
+	CUSTOM
+}

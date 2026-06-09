@@ -1,0 +1,78 @@
+type Expense {
+    id: ID!
+    categoryId: ID
+    gymId: ID
+    amount: Float!
+    currencySymbol: String!
+    date: String!
+    status: GlobalStatusType!
+    createdById: ID
+    createdAt: String!
+    updatedAt: String!
+
+    # Relations
+    createdBy: Admin
+    gym: Gym
+    expenseCategory: ExpenseCategory
+}
+
+#------------------------
+# Query
+#------------------------
+extend type Query {
+    expenses(paging: PaginatorInput, params: ExpenseFilter): ExpensePayload! @requireAuth @requirePermissions(permissions: ["expense:view"])
+}
+
+#------------------------
+# Schema mutations
+#------------------------
+extend type Mutation {
+    createExpense(input: CreateExpenseInput!): CreateExpensePayload @requireAuth @requirePermissions(permissions: ["expense:upsert"])
+    updateExpense(input: UpdateExpenseInput!): SaveExpensePayload @requireAuth @requirePermissions(permissions: ["expense:upsert"])
+}
+
+input ExpenseFilter {
+    gymId: ID!
+    startDate: Date
+    endDate: Date
+    status: GlobalStatusType
+    categoryId: ID
+}
+
+input MultiExpenseInput {
+    amount: Float!
+    categoryId: ID!
+}
+
+input CreateExpenseInput {
+    gymId: ID!
+    date: Date!
+    expenses: [MultiExpenseInput!]!
+}
+
+input UpdateExpenseInput {
+    id: ID!
+    gymId: ID!
+    amount: Float!
+    date: Date!
+    categoryId: ID!
+    status: GlobalStatusType!
+}
+
+type SaveExpensePayload {
+    data: Expense
+    errors: [GlobalError]
+    status: Boolean
+    errorMessage: String
+}
+
+type CreateExpensePayload {
+    status: Boolean
+    errors: [GlobalError]
+    errorMessage: String
+}
+
+type ExpensePayload {
+    list: [Expense!]
+    paging: PaginatorOutputUpdated
+}

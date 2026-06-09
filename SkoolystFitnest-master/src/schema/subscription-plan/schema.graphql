@@ -1,0 +1,34 @@
+type SubscriptionPlan {
+    id: ID!
+    name: String!
+    type: SubscriptionPlans!
+    description: String!
+    status: GlobalStatusType
+
+    #Relations
+    subscriptionPaymentPlans: [SubscriptionPaymentPlan]
+}
+
+#------------------------
+# Query
+#------------------------
+extend type Query {
+    subscriptionPlans(params: SubscriptionPlanFilter!): SubscriptionPlanPayload! @requireAuth
+}
+
+type SubscriptionPlanPayload {
+    list: [SubscriptionPlan]
+}
+
+input SubscriptionPlanFilter {
+    brandId:ID!
+}
+
+enum SubscriptionPlans {
+    FREE_TRIAL
+    STARTER
+    GROWTH
+    PROFESSIONAL
+    ENTERPRISE
+}
+

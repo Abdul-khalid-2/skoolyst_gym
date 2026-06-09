@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="120" viewBox="0 0 420 120" role="img" aria-labelledby="title">
+  <title id="title">Company Logo</title>
+  <rect width="420" height="120" rx="18" fill="#ffffff"/>
+  <rect x="18" y="18" width="84" height="84" rx="18" fill="#2563eb"/>
+  <path d="M44 62h32M53 45l-12 17 12 17M67 45l12 17-12 17" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="122" y="70" fill="#111827" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700">Skoolyst</text>
+</svg>

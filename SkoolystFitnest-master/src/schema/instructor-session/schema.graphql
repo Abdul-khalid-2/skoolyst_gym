@@ -1,0 +1,28 @@
+"""
+InstructorSession
+"""
+type InstructorSession {
+  id: ID!
+  instructorId: ID!
+  day: Int!
+  dayName: String!
+  openTime: LocalTime!
+  openTimeLabel: String!
+  openDuration: Int!
+  closeTime: LocalTime!
+  closeTimeLabel: String!
+  # openAllDay: Boolean!
+  # closeAllDay: Boolean!
+  createdAt: Datetime!
+  updatedAt: Datetime!
+}
+
+extend type Query {
+  instructorSessions(instructorId: ID!): [InstructorSession!]
+}
+
+enum InstructorSessionErrors {
+  INVALID_ID
+  INVALID_INSTRUCTOR
+  INVALID_DAY
+}

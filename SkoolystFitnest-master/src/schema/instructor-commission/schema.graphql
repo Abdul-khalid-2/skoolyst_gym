@@ -1,0 +1,80 @@
+type InstructorCommission {
+    id: ID!
+    orderType: OrderType!
+    gymId: ID!
+    instructorId: ID!
+    serviceId: ID
+    classId: ID
+    type: CommissionType!
+    percentage: Float
+    amount: Float
+    currencyCode: String
+    currencySymbol: String
+
+    #Relations
+    service: Service
+    gymClass: GymClass
+}
+
+#------------------------
+# Schema queries
+#------------------------
+extend type Query {
+    instructorContractCommission(params: InstructorCommissionFilter!): InstructorCommissionPayload @requireAuth @requirePermissions(permissions: ["pt_commission:view"])
+    instructorClassCommission(params: InstructorCommissionFilter!): InstructorCommissionPayload @requireAuth @requirePermissions(permissions: ["class_commission:view"])
+}
+
+#------------------------
+# Schema mutations
+#------------------------
+extend type Mutation {
+    saveContractCommission(input: SaveContractCommissionInput!): SaveCommissionPayload @requireAuth @requirePermissions(permissions: ["pt_commission:upsert"])
+    saveClassCommission(input: SaveClassCommissionInput!): SaveCommissionPayload @requireAuth @requirePermissions(permissions: ["class_commission:upsert"])
+}
+
+input ContractCommissionRates {
+    type: CommissionType!
+    serviceId: ID!
+    percentage: Float
+    amount: Float
+}
+
+input ClassCommissionRates {
+    type: CommissionType!
+    classId: ID!
+    percentage: Float
+    amount: Float
+}
+
+input SaveContractCommissionInput {
+    instructorId: ID!
+    rates: [ContractCommissionRates]
+}
+
+input SaveClassCommissionInput {
+    gymId: ID!
+    instructorId: ID!
+    rates: [ClassCommissionRates]
+}
+
+type SaveCommissionPayload {
+    status: Boolean
+    errors: [GlobalError]
+    errorMessage: String
+}
+
+input InstructorCommissionFilter {
+    gymId: ID
+    instructorId: ID
+}
+
+type InstructorCommissionPayload {
+    list: [InstructorCommission]
+    errors: [GlobalError]
+    errorMessage: String
+}
+
+enum CommissionType {
+    FIXED
+    PERCENTAGE
+}

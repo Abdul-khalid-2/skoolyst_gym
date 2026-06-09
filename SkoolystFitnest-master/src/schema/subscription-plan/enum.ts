@@ -1,0 +1,7 @@
+export enum SubscriptionPlans {
+    FREE_TRIAL = 'FREE_TRIAL',
+    STARTER = 'STARTER',
+    GROWTH = 'GROWTH',
+    PROFESSIONAL = 'PROFESSIONAL',
+    ENTERPRISE = 'ENTERPRISE'
+}

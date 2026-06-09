@@ -1,0 +1,78 @@
+type FollowUp {
+  id: ID
+  type: String
+  leadId: String
+  title: String
+  note: String
+  createdAt: Date
+  createdBy: ID
+  followupCreatedBy: ID
+  followupDate: String
+  followupTime: String
+  startDate: String
+  endDate: String
+  priority: String
+  status: String
+  lastUpdatedBy: ID
+}
+
+extend type Query {
+  leadFollowUps(paging: PaginatorInput!, params: FollowUpsFilter): FollowUpsPayload!
+    @requireAuth
+    @requirePermissions(permissions: ["followup:view"])
+}
+
+extend type Mutation {
+  deleteFollowUp(id: ID!, type: FollowUpType!): DeleteTaskPayload
+    @requireAuth
+    @requirePermissions(permissions: ["followup:delete"])
+}
+
+type DeleteTaskPayload {
+  status: Boolean!
+  error: FollowUpError
+  errors: [FollowUpError]
+  errorMessage: String
+}
+
+type FollowUpsPayload {
+  list: [FollowUp]
+  paging: PaginatorOutput
+}
+
+input FollowUpsFilter {
+  leadId: ID
+}
+
+enum FollowUpError {
+  INVALID_ID
+  INVALID_STATUS
+  REQUIRED_FIELD
+  INVALID_LEAD_ID
+  INVALID_FOLLOWUP_TYPE
+  INTERNAL_SERVER_ERROR
+  ALREADY_EXISTS
+  IMPOSSIBLE_OPERATION
+  INVALID_ID_FORMAT
+  NOT_ALLOWED
+}
+enum FollowUpType {
+  CALL
+  TASK
+  APPOINTMENT
+  NOTE
+  EMAIL
+  NOTIFICATION
+}
+
+enum FollowUpPriority {
+  TOP
+  NORMAL
+  LOW
+}
+
+enum FollowUpStatusType {
+  ACTIVE
+  INACTIVE
+  DELETED
+}

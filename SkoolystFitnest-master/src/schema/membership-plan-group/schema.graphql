@@ -1,0 +1,78 @@
+type MembershipPlanGroup {
+	id: ID!
+	name: String!
+	description: String
+	brandId: String
+	createdAt: Datetime
+	updatedAt: Datetime
+
+	#Relations
+	brand: Brand
+	createdBy: Admin
+	lastUpdatedBy: Admin
+}
+
+extend type Query {
+	membershipPlanGroup(id: ID!): MembershipPlanGroupPayload! @requireAuth @requirePermissions(permissions: ["membership_plan_group:view"])
+	membershipPlanGroups(paging: PaginatorInput, params: MembershipPlanGroupFilter): MembershipPlanGroupsPayload @requireAuth @requirePermissions(permissions: ["membership_plan_group:view"])
+}
+
+extend type Mutation {
+	saveMembershipPlanGroup(input: SaveMembershipPlanGroupInput!): SaveMembershipPlanGroupPayload
+		@requireAuth @requirePermissions(permissions: ["membership_plan_group:upsert"])
+	deleteMembershipPlanGroup(id: ID!): DeleteMembershipPlanGroupPayload
+		@requireAuth @requirePermissions(permissions: ["membership_plan_group:delete"])
+}
+
+input MembershipPlanGroupFilter {
+	brandId: ID!
+	searchText: String
+}
+
+input SaveMembershipPlanGroupInput {
+	id: String
+	name: String!
+	description: String
+	brandId: ID!
+}
+
+enum GlobalError {
+	NOT_ALLOWED
+	RECORD_NOT_FOUND
+	VALIDATION_ERROR
+	INVALID_FIELD_FORMAT
+	INTERNAL_SERVER_ERROR
+	GYM_NOT_FOUND
+	BRAND_NOT_FOUND
+	ALREADY_DELETED
+	REQUIRED_FIELDS_MISSING
+}
+
+type MembershipPlanGroupPayload {
+	data: MembershipPlanGroup
+	errors: [GlobalError]
+	status: Boolean
+	errorMessage: String
+}
+
+type MembershipPlanGroupsPayload {
+	list: [MembershipPlanGroup]
+	paging: PaginatorOutputUpdated
+	error: GlobalError
+	errors: [GlobalError]
+	errorMessage: String
+}
+
+type SaveMembershipPlanGroupPayload {
+	data: MembershipPlanGroup
+	errorMessage: String
+	status: Boolean
+	errors: [GlobalError!]
+}
+
+type DeleteMembershipPlanGroupPayload {
+	status: Boolean
+	error: CustomerError
+	errors: [CustomerError!]
+	errorMessage: String
+}

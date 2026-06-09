@@ -1,0 +1,204 @@
+"""
+Private Coaches booked by customers
+"""
+type OrderPrivateCoach {
+  id: ID!
+  name: String
+  shortCode: String!
+  source: String
+  customerId: ID!
+  countryId: ID!
+  brandId: ID
+  gymId: ID
+  sessionContractId: ID
+  justBooking: Boolean!
+  status: String!
+  total: Float!
+  pendingAmount: Float!
+  subtotal: Float!
+  amountDue: Float
+  message: String
+  paymentStatus: PaymentStatus!
+  createdAt: Datetime!
+  updatedAt: Datetime!
+	#Relations
+	sessionContract: SessionContract
+}
+
+extend type Mutation {
+  buyAPrivateCoach(input: BuyAPrivateCoachInput!): BuyAPrivateCoachPayload @requireAuth
+  buyAPrivateCoachFromAdminPlatform(input: BuyAPrivateCoachFromAdminPlatformInput!): BuyAPrivateCoachPayload
+    @requireAuth
+    @requirePermissions(permissions: ["session_contract:pay"])
+
+  payPendingAmountFromAdminPlatform(input: PayPendingAmountFromAdminPlatformInput!): BuyAPrivateCoachPayload
+    @requireAuth
+    @requirePermissions(permissions: ["session_contract:pay"])
+  bookAPrivateCoach(input: BookAPrivateCoachInput!): BookAPrivateCoachPayload @requireAuth
+  bookAPrivateCoachFromAdminPlatform(input: BookAPrivateCoachFromAdminPlatformInput!): BookAPrivateCoachPayload
+    @requireAuth
+    @requirePermissions(permissions: ["session_contract:book"])
+
+  updateABookingFromAdminPlatform(input: UpdateABookingFromAdminPlatformInput!): BookAPrivateCoachPayload @requireAuth @requirePermissions(permissions: ["session_contract:book"])
+	cancelPTBookingFromAdmin(bookingId: ID!): CancelPTBookingPayload! @requireAuth @requirePermissions(permissions: ["session_contract:book"])
+}
+
+input BuyAPrivateCoachInput {
+  instructors: [BuyAPrivateCoachInstructorsInput!]!
+  message: String
+  paymentMethod: InstructorPaymentMethodInput!
+  cocCardId: ID #card over counter id
+}
+
+input PayPendingAmountFromAdminPlatformInput {
+  sessionContractId: ID!
+  message: String
+  discountId: ID
+  amount: Float
+  paymentMethod: InstructorPaymentMethodInput!
+  cocCardId: ID #card over counter id
+  payRemaining: Boolean
+}
+
+input BuyAPrivateCoachFromAdminPlatformInput {
+  sessionContractId: ID!
+  message: String
+  discountId: ID
+  amount: Float
+  paymentMethod: InstructorPaymentMethodInput!
+  cocCardId: ID #card over counter id
+}
+
+input InstructorPaymentMethodInput {
+  paymentScheme: PaymentScheme!
+  name: String!
+  imageUrl: String
+  subText: String
+  sourceId: String
+}
+
+input BuyAPrivateCoachInstructorsInput {
+  serviceId: ID!
+  instructorId: ID!
+  discountId: ID
+  sessions: [BuyAPrivateCoachInstructorSessionsInput!]!
+}
+
+input BookAPrivateCoachInput {
+  instructorId: ID!
+  message: String
+  sessions: [BuyAPrivateCoachInstructorSessionsInput!]!
+}
+
+input BuyAPrivateCoachInstructorSessionsInput {
+  forDate: Date!
+  openTime: LocalTime!
+}
+
+input BookAPrivateCoachFromAdminPlatformInput {
+  message: String
+  sessionContractId: ID!
+  instructorId: ID
+  sessions: BookAPrivateCoachSessionsFromAdminPlatformInput!
+  memberIds: [String!]
+}
+
+input UpdateABookingFromAdminPlatformInput {
+  id: ID!
+  message: String
+  sessionContractId: ID!
+  instructorId: ID
+  forDate: Date!
+  openTime: LocalTime!
+  closeTime: LocalTime!
+  gymStudioId: ID
+  memberIds: [String!]
+}
+
+input BookAPrivateCoachSessionsFromAdminPlatformInput {
+  forDate: Date!
+  openTime: LocalTime!
+  closeTime: LocalTime!
+  gymStudioId: ID
+}
+
+type BuyAPrivateCoachPayload {
+  orderPrivateCoach: OrderPrivateCoach
+  paymentUrl: String
+  status: Boolean
+  error: OrderPrivateCoachError
+  errors: [OrderPrivateCoachError!]
+  errorMessage: String
+}
+
+type BookAPrivateCoachPayload {
+  orderPrivateCoach: OrderPrivateCoach
+  bookingId: ID
+  error: OrderPrivateCoachError
+  errors: [OrderPrivateCoachError!]
+  errorMessage: String
+}
+
+type CancelPTBookingPayload {
+	data: OrderPrivateCoachSession
+	status: Boolean
+  error: OrderPrivateCoachError
+  errors: [OrderPrivateCoachError!]
+  errorMessage: String
+}
+
+type UpdateABookingFromAdminPlatformPayload {
+  success: Boolean
+  error: OrderPrivateCoachError
+  errors: [OrderPrivateCoachError!]
+  errorMessage: String
+}
+
+enum OrderPrivateCoachError {
+  INVALID_FIELD_DATA
+  INVALID_INSTRUCTOR
+  SESSION_REQUIRED
+  INVALID_SESSION
+  INVALID_INSTRUCTOR_ID
+  INSTRUCTOR_NOT_ACTIVE
+  SESSION_NOT_AVAILABLE
+  DIFFERENT_COUNTRY
+  DIFFERENT_GYM
+  DUPLICATE_SESSION_TIME
+  NOT_A_PRIVATE_COACH
+  INVALID_PAYMENT_METHOD
+  PAYMENT_PROVIDER_ERROR
+  TRANSACTION_EXCEPTION
+  EXCEPTION
+  NOT_AUTHORIZED
+  EXCEEDED_SLOT_LIMIT
+  PAYMENT_EXCEPTION
+  SERVICE_ID_REQUIRED
+  SERVICE_ID_INVALID
+  SESSION_CONTRACT_ID_INVALID
+  NOT_ALLOWED
+  INVALID_GROUP_NUMBER
+  GROUP_MEMBERS_LIMIT_EXCEEDED
+  CUSTOMER_NOT_FOUND
+  DISCOUNT_EXPIRED
+  MAX_LIMIT_REACHED
+  DISCOUNT_FOR_MEMBERS_ONLY
+  INVALID_ORDER
+  ALREADY_PAID
+  INVALID_AMOUNT
+}
+enum PaymentScheme {
+	ONLINE_TRANSFER
+  KNET
+  STC_PAY
+  MADA
+  AMEX
+  CARD
+  ADD_CARD
+  SAVED_CARD
+  APPLE_PAY
+  GOOGLE_PAY
+  LAUNCH # TODO: This is only for launch because there won't be payment at launch, after launch remove this
+  CASH
+  CARD_OVER_COUNTER
+}

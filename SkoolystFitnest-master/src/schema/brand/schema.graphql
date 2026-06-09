@@ -1,0 +1,118 @@
+#------------------------
+# Brand Schema
+#------------------------
+type Brand {
+    id: ID!
+    name: String!
+    email: String!
+    logo: String
+    imageUrl: String
+    legalName: String!
+    phone: String!
+    phoneCode: String!
+    phoneNumber: String!
+    countryId:String!
+    status: GlobalStatusType!
+    createdAt: Datetime!
+    updatedAt: Datetime!
+    # Relations
+    createdBy: Admin!
+    lastUpdatedBy: Admin
+    gyms: [Gym]
+    admins: [Admin!]
+    country: BrandCountry
+    subscription: Subscription
+}
+
+type BrandCountry {
+    id: String
+    name: String!
+    currency: BrandCountryCurrency!
+}
+
+type BrandCountryCurrency {
+    name: String!
+    symbol: String!
+}
+
+#------------------------
+# Query
+#------------------------
+extend type Query {
+    brand(id: ID!): BrandPayload @requireAuth @requirePermissions(permissions: ["brand:view"])
+    brands(paging: PaginatorInput, params: BrandsFilter): BrandsPayload! @requireAuth @requirePermissions(permissions: ["brand:view"])
+    authorizedBrands(paging: PaginatorInput, params: BrandsFilter): BrandsPayload! @requireAuth @requirePermissions(permissions: ["brand:view"])
+}
+
+#------------------------
+# Schema mutations
+#------------------------
+extend type Mutation {
+    createBrand(input: CreateBrandInput!): SaveBrandPayload @requireAuth @requirePermissions(permissions: ["brand:create"])
+    updateBrand(input: UpdateBrandInput!): SaveBrandPayload @requireAuth @requirePermissions(permissions: ["brand:update"])
+    updateBrandStatus(input: UpdateBrandStatusInput!): SaveBrandPayload @requireAuth @requirePermissions(permissions: ["brand:upsert"])
+    triggerAllBrandsEvents: Boolean @requireAuth @requirePermissions(permissions: ["developer:all"])
+}
+
+#------------------------
+# Save Brand Schema
+#------------------------
+type BrandPayload {
+    data: Brand
+    errors: [BrandError]
+    status: Boolean
+    errorMessage: String
+}
+type BrandsPayload {
+    list: [Brand]
+    paging: PaginatorOutputUpdated
+}
+
+input BrandsFilter {
+    searchText: String
+    status: GlobalStatusType
+    countryId: ID
+    appId: String
+}
+
+input CreateBrandInput {
+    name: String!
+    email: String!
+    legalName: String!
+    phoneCode: String!
+    phoneNumber: String!
+    countryId: ID!
+    logo: String!
+}
+
+input UpdateBrandInput {
+    id: ID!
+    name: String!
+    email: String!
+    legalName: String!
+    phoneCode: String!
+    phoneNumber: String!
+    countryId: ID!
+    logo: String!
+}
+
+input UpdateBrandStatusInput {
+    id: ID!
+    status: GlobalStatusType
+}
+
+type SaveBrandPayload {
+    data: Brand
+    errors: BrandError
+    status: Boolean
+    errorMessage: String
+}
+
+enum BrandError {
+    BRAND_NOT_FOUND
+    DUPLICATE_RECORD
+    INVALID_ID
+    INVALID_PHONE
+    NOT_ALLOWED
+    EXCEPTION
+}

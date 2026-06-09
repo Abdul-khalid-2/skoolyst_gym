@@ -1,0 +1,496 @@
+"""
+Instructor/Users.
+"""
+type Instructor {
+  id: ID
+  firstName: String!
+  lastName: String
+  fullName: String
+  description: String
+  email: String!
+	phone: String!
+	phoneCode: String!
+	phoneNumber: String!
+  gymId: ID!
+  isFavourite: Boolean
+  isOnline: Boolean
+  isFreelancer: Boolean
+  certifications: [String!]
+  ratingScore: Float!
+  dob: Date
+  # brand: Brand!
+  gym: Gym
+  countryId: ID!
+  currencyCode: String
+  country: Country!
+  perSessionAmount: CurrencyValue!
+  perSessionAmountLabel: String!
+  photo: String
+  coverPhoto: String
+  gender: GlobalGenderType
+  authId: String
+  services: [ID!]
+  totalBookings: Int!
+  noOfPeopleBooked: Int!
+  noOfReviews: Int!
+  serviceDetails: [Service!]
+  lowestServiceCost: CurrencyValue
+  unBookedSlots: UnBookedSlotsPayload
+  status: GlobalStatusType!
+  socialMediaReferences: [SocialMediaReference!]
+  privateCoach: Boolean!
+  """
+  The longitude component of the geo coordinates for this instructor
+  """
+  geoLocation: GeoLocation
+  # radius is in meters
+  sessions: [InstructorSession!]
+  # availableSessions(forDate: Date!): [InstructorSession!]
+  specialities: [InstructorSpeciality!]
+  createdAt: Datetime!
+  updatedAt: Datetime!
+  # if location is provided, distance will be shown
+  # in meters
+  distance: Float
+	createdBy: Admin!
+	lastUpdatedBy: Admin
+}
+
+type UnBookedSlotsPayload {
+  leftBooking: Int!
+  usedBooking: Int!
+  firstBookingDate: Date
+  totalBooking: Int!
+}
+
+type InstructorLight {
+  id: ID
+  firstName: String!
+  lastName: String
+  description: String
+  photo: String
+  coverPhoto: String
+  # distance is in meters
+  distance: Float
+  distanceInKm: Float
+  # radius is in meters
+  serviceRange: Float!
+  perSessionAmount: CurrencyValue!
+  gymName: String
+  totalBookings: Int!
+  isOnline: Boolean
+  certifications: [String!]
+  ratingScore: Float!
+  lowestServiceCost: CurrencyValue
+  """
+  The longitude component of the geo coordinates for this instructor
+  """
+  longitude: Float
+  latitude: Float
+  isFavourite: Boolean!
+  currencyName: String!
+  currencyCode: String!
+  currencySymbol: String!
+}
+
+extend type Query {
+  instructor(id: ID!): InstructorPayload @requireAuth @requirePermissions(permissions: ["instructor:view"])
+  instructorById(id: ID!): Instructor @requireAuth @requirePermissions(permissions: ["instructor:view"])
+  instructorByEmail(email: String!): Instructor @requireAuth @requirePermissions(permissions: ["instructor:view"])
+
+  instructors(paging: PaginatorInput, params: InstructorsFilter): InstructorsPayload! @requireAuth @requirePermissions(permissions: ["instructor:view"])
+
+  authorizedInstructors(paging: PaginatorInput, params: InstructorsFilter): InstructorsPayload!
+    @requireAuth
+    @requirePermissions(permissions: ["brand:view", "gym:view", "instructor:view"])
+
+  privateCoaches(countryId: ID!, paging: PaginatorInput, params: InstructorsFilter): PrivateCoachesPayload!
+  privateCoachInvoice(input: PrivateCoachInvoiceInput!): PrivateCoachInvoice! @requireAuth
+
+  instructorAvailableSessions(instructorId: ID!, forDate: Date!, timeZoneIdentifier: String): InstructorSessionPayload!
+  instructorFavouriteInstructors(instructorId: ID!): InstructorFavouriteInstructorsPayload
+  # clients / customers of instructor
+  instructorListOfClients(paging: PaginatorInput, instructorId: ID!): InstructorListOfClients!
+
+  nearByPersonalTrainers(paging: PaginatorInput, params: PTParams!): InstructorLightPayload
+
+  getInstructorsBySessionContract(params: InstructorParams): InstructorLightPayload! @requireAuth
+}
+
+extend type Mutation {
+  saveInstructor(input: SaveInstructorInput!): SaveInstructorPayload
+    @requireAuth
+    @requirePermissions(permissions: ["instructor:upsert"])
+
+  #registerInstructor(input: RegisterInstructorInput!): RegisterInstructorPayload @requireAuth @requirePermissions(permissions: ["instructor:upsert"])
+
+  createTempInstructor(input: CreateTempInstructorInput!): RegisterInstructorPayload
+    @requireAuth
+    @requirePermissions(permissions: ["instructor:upsert"])
+
+  saveInstructorStatusUpdate(input: SaveInstructorStatusInput!): SaveInstructorPayload
+    @requireAuth
+    @requirePermissions(permissions: ["instructor:upsert"])
+
+  saveInstructorCoverPhotoUpdate(input: SaveInstructorCoverPhotoInput!): SaveInstructorPayload
+    @requireAuth
+    @requirePermissions(permissions: ["instructor:upsert"])
+
+  #saveInstructorMobile(input: SaveInstructorMobileInput!): SaveInstructorPayload @requireAuth @requirePermissions(permissions: ["instructor:update"])
+
+  #saveInstructorPasswordMobile(input: SaveInstructorPasswordMobileInput!): SaveInstructorPayload @requireAuth @requirePermissions(permissions: ["instructor:update"])
+
+  #syncInstructorsWithFirebase: Boolean @requireAuth @requirePermissions(permissions: ["developer:all"])
+
+  triggerAllInstructorEvents: Boolean @requireAuth @requirePermissions(permissions: ["developer:all"])
+
+  markInstructorOnline(id: ID!): InstructorOnlinePayload! @requireAuth
+  markInstructorOffline(id: ID!): InstructorOnlinePayload! @requireAuth
+
+  markInstructorFavouriteByInstructor(favouriteInstructorId: ID!): InstructorFavouriteByInstructorPayload! @requireAuth
+  unMarkInstructorFavouriteByInstructor(favouriteInstructorId: ID!): InstructorFavouriteByInstructorPayload!
+    @requireAuth
+}
+
+type SocialMediaReference {
+  profileType: SocialMedias!
+  profileLink: String!
+}
+
+type InstructorsPayload {
+  list: [Instructor!]
+  paging: PaginatorOutputUpdated
+}
+
+type InstructorLightPayload {
+  list: [InstructorLight!]
+  paging: PaginatorOutput
+}
+
+type PrivateCoachesPayload {
+  list: [Instructor!]
+  paging: PaginatorOutput
+  sortBy: InstructorSortingOutput
+}
+
+type InstructorFavouriteInstructorsPayload {
+  list: [Instructor!]
+}
+
+type InstructorOnlinePayload {
+  success: Boolean!
+  error: InstructorError
+  errors: [InstructorError!]
+}
+
+type InstructorFavouriteByInstructorPayload {
+  success: Boolean!
+  error: InstructorError
+  errors: [InstructorError!]
+}
+
+type PrivateCoachInvoice {
+  components: [InvoiceComponent!]
+  currency: Currency
+  error: InstructorError
+  errors: [InstructorError!]
+  errorMessage: String
+}
+
+input PrivateCoachInvoiceInput {
+  instructorId: ID!
+  forDate: Date!
+  sessions: [PrivateCoachInvoiceSessionInput!]!
+}
+
+input PrivateCoachInvoiceSessionInput {
+  openTime: LocalTime!
+}
+
+input InstructorsFilter {
+  searchText: String
+  status: GlobalStatusType
+  gender: GlobalGenderType
+  brandId: ID
+  gymId: ID
+  privateCoach: Boolean
+  isFreelancer: Boolean
+  speciality: ID
+  sortBy: InstructorSortingInput
+}
+
+input InstructorParams {
+  customerId: ID!
+  serviceId: ID!
+  gymId: ID
+}
+
+input PTParams {
+  searchText: String
+  location: GISLocationInput
+  # if showForOnlyGymId will be provided we will just ignore the pref for now
+  showForOnlyGymId: ID
+  countryId: ID
+  ptPref: CustomerPtDefaultPrefInput!
+  filterType: String
+}
+
+input CustomerPtDefaultPrefInput {
+  # sent in km
+  distance: Float!
+  price: Float!
+  forDate: Date
+  specialities: [ID!]
+}
+
+input SaveInstructorInput {
+  id: ID
+  firstName: String!
+  lastName: String
+  description: String
+  email: String!
+	countryId: ID!
+	phoneCode: String!
+	phoneNumber: String!
+  gender: GlobalGenderType
+	dob: Date
+  photo: String
+  coverPhoto: String
+  gymId: ID!
+	status: GlobalStatusType!
+  services: [ID!]
+  privateCoach: Boolean
+  perSessionAmount: CurrencyValue
+  socialMediaReferences: [SocialMediaReferenceInput!]
+  sessions: [InstructorSessionInput!]
+  specialities: [ID!]
+  certifications: [String!]
+  """
+  The longitude component of the geo coordinates for this inst, in degrees
+  """
+  longitude: Float
+  """
+  The longitude component of the geo coordinates for this inst, in degrees
+  """
+  latitude: Float
+}
+
+input SaveInstructorMobileInput {
+  id: ID!
+  firstName: String!
+  lastName: String
+  description: String
+  dob: Date
+  password: String
+  email: String!
+  photo: String!
+  coverPhoto: String
+  socialMediaReferences: [SocialMediaReferenceInput!]
+}
+
+input SaveInstructorPasswordMobileInput {
+  id: ID!
+  newPassword: String!
+  confirmNewPassword: String!
+}
+
+type InstructorSessionPayload {
+  list: [InstructorSession!]
+}
+
+type InstructorPayload {
+	data: Instructor
+	errors: [InstructorError]
+	status: Boolean
+  errorMessage: String
+}
+
+type SaveInstructorPayload {
+	data: Instructor
+	errors: [InstructorError]
+	status: Boolean
+    errorMessage: String
+}
+
+input RegisterInstructorInput {
+  firstName: String!
+  lastName: String
+  description: String
+  email: String!
+  contactNumber: String!
+  gender: GlobalGenderType!
+  brandId: ID!
+  gymId: ID!
+  photo: String!
+  coverPhoto: String
+  status: GlobalStatusType!
+  services: [ID!]
+  perSessionAmount: CurrencyValue!
+  privateCoach: Boolean
+  sessions: [InstructorSessionInput!]
+  socialMediaReferences: [SocialMediaReferenceInput!]
+  specialities: [ID!]
+  certifications: [String!]
+  """
+  The longitude component of the geo coordinates for this inst, in degrees
+  """
+  longitude: Float
+  """
+  The longitude component of the geo coordinates for this inst, in degrees
+  """
+  latitude: Float
+}
+
+input CreateTempInstructorInput {
+  firstName: String!
+  lastName: String
+  gymId: ID!
+}
+
+input SaveInstructorStatusInput {
+  id: ID!
+  brandId: ID!
+  gymId: ID!
+  status: GlobalStatusType!
+}
+
+input SaveInstructorCoverPhotoInput {
+  id: ID!
+  coverPhoto: String
+}
+
+type RegisterInstructorPayload {
+  instructor: Instructor
+  password: String
+  error: InstructorError
+  errors: [InstructorError!]
+  errorMessage: String
+}
+
+input InstructorSessionInput {
+  day: Int!
+  openTime: LocalTime!
+  duration: Float!
+  # instructorId: ID!
+  # instructorAuthId: String
+}
+
+input SocialMediaReferenceInput {
+  profileType: SocialMedias!
+  profileLink: String!
+}
+
+input InstructorSortingInput {
+  field: InstructorSortingBy!
+  order: SortingOrderType!
+}
+
+type InstructorSortingOutput {
+  field: InstructorSortingBy!
+  order: SortingOrderType!
+}
+
+type InstructorListOfClients {
+  list: [Customer!]
+  paging: PaginatorOutput
+}
+
+input ImportInstructorsInput {
+  fileURL: String
+  configs: ImportInstructorsConfigInput
+  gymId: ID
+  brandId: ID
+  overrideIfExists: Boolean
+}
+
+input ImportInstructorsConfigInput {
+  iHeaderRow: Int
+}
+
+type ImportInstructorsPayload {
+  status: Boolean
+  errorMessage: String
+  errors: [ImportInstructorError]
+}
+
+type ImportInstructorError {
+  line: Int
+  className: Int
+  errorMessage: String
+  errorCode: String
+}
+enum InstructorSortingBy {
+  perSessionAmount
+  createdAt
+}
+
+enum SocialMedias {
+  FACEBOOK
+  TWITTER
+  INSTAGRAM
+  YOUTUBE
+  LINKEDIN
+  TIKTOK
+  SNAPCHAT
+}
+
+enum InstructorError {
+  DUPLICATE_EMAIL
+  INVALID_ID
+  DUPLICATE_CONTACT_NUMBER
+  FIREBASE
+  FIELD_REQUIRED
+  INVALID_FIELD_DATA
+  INVALID_INSTRUCTOR
+  SESSION_REQUIRED
+  SPECIALTY_REQUIRED
+  SERVICE_REQUIRED
+  INVALID_SESSION
+  INVALID_INSTRUCTOR_ID
+  INSTRUCTOR_NOT_ACTIVE
+  SESSION_NOT_AVAILABLE
+  DIFFERENT_COUNTRY
+  DUPLICATE_SESSION_TIME
+  NOT_A_PRIVATE_COACH
+  INVALID_CONTACT_NUMBER
+  NEW_PASSWORDS_NOT_SAME
+  INTERNAL_SERVER_ERROR
+  NOT_ALLOWED
+  DUPLICATE_NAME
+	GYM_NOT_FOUND
+	BRAND_NOT_FOUND
+}
+
+type InvoiceComponent {
+  type: InvoiceComponentType!
+  label: String
+  value: CurrencyValue
+}
+
+enum InvoiceComponentType {
+  """
+  Subtotal without discounts but after reduction the cost of items which are free
+  """
+  SUBTOTAL
+  """
+  Any service fee
+  """
+  SERVICE_FEE
+  """
+  VOUCHER (amount)
+  """
+  VOUCHER
+  """
+  The total cost of the payment after all the discounts and perks
+  """
+  TOTAL
+  """
+  Same as total which is due on customer to pay minus the credits the customer have if payment method is credits
+  """
+  AMOUNT_DUE
+}
+
+enum SortingOrderType {
+  ASC
+  DESC
+}

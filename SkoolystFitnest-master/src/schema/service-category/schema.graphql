@@ -1,0 +1,21 @@
+######################################################################################################
+## Queries
+######################################################################################################
+extend type Query {
+	serviceCategories(params: ServiceCategoryFilter): ServiceCategoryPayload!
+}
+
+type ServiceCategory {
+	id: ID!
+	name: String!
+	status: GlobalStatusType
+}
+
+type ServiceCategoryPayload {
+	list: [ServiceCategory]
+}
+
+input ServiceCategoryFilter {
+	searchText: String
+	status: GlobalStatusType
+}

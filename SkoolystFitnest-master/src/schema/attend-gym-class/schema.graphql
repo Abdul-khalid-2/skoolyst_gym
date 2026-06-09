@@ -1,0 +1,50 @@
+extend type Mutation {
+    attendBookedGymClass(input: AttendBookedGymClassInput!): AttendGymClassPayload @requireAuth @requirePermissions(permissions: ["class_schedule:attend"])
+    attendBookedGymClassByQrCode(input: AttendBookedGymClassByQrCodeInput!): AttendGymClassPayload @requireAuth @requirePermissions(permissions: ["attendBookedGymClassByQrCode:upsert"])
+    attendBookedGymClassByQrCodeFromClient(input: AttendBookedGymClassByQrCodeInput!): AttendGymClassPayload @requireAuth
+    cancelAttendance(input: CancelAttendanceInput!): AttendGymClassPayload @requireAuth
+}
+
+type AttendGymClass {
+    id: ID!
+}
+
+input CancelAttendanceInput {
+    scheduleId: ID!
+    customerId: String!
+    bookedFor: Date!
+    bookedTime: LocalTime!
+}
+
+type AttendGymClassPayload {
+    success: Boolean
+    error: AttendGymClassError
+    errors: [AttendGymClassError!]
+    errorMessage: String
+}
+
+input AttendBookedGymClassInput {
+		bookedFor: Date!
+		bookedTime: LocalTime!
+		scheduleId: ID!
+		scheduleGroupId: ID!
+    customerIds: [ID!]!
+}
+
+input AttendBookedGymClassByQrCodeInput {
+    qrCode: String!
+}
+
+enum AttendGymClassError {
+    INVALID_CLASS_ID
+    ALREADY_ATTENDED
+    INVALID_CLASS_DATETIME
+    INVALID_CUSTOMER
+    INVALID_CODE
+    EXPIRED
+    UNKNOWN
+    NOT_PAID
+    NOT_ACTIVE
+    NOT_ALLOWED
+    NOT_FOUND
+}
